@@ -38,27 +38,37 @@ def get_project_members(project):
     return workspace_members, channel_members
 
 
+
 def give_raven_access_to_members(users):
     if not users:
         return
+    users = list(users)
+    existing_raven_users = set(
+        frappe.get_all(
+            "Raven User",
+            filters={"user": ["in", users]},
+            pluck="user"
+        )
+    )
+    users_with_role = set(
+        frappe.get_all(
+            "Has Role",
+            filters={
+                "parent": ["in", users],
+                "parenttype": "User",
+                "role": "Raven User"
+            },
+            pluck="parent"
+        )
+    )
 
     for user in users:
-        raven_user_exists = frappe.db.exists(
-            "Raven User",
-            user
-        )
+        if user in existing_raven_users and user in users_with_role:
+            continue
 
-        raven_role_exists = frappe.db.exists(
-            "Has Role",
-            {
-                "parent": user,
-                "role": "Raven User"
-            }
-        )
+        user_doc = frappe.get_doc("User", user)
+        give_raven_access(user_doc)
 
-        if not raven_user_exists or not raven_role_exists:
-            user_doc = frappe.get_doc("User", user)
-            give_raven_access(user_doc)
 
 
 def get_or_create_workspace(project):

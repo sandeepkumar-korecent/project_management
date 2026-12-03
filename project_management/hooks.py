@@ -327,7 +327,7 @@ scheduler_events = {
     ]
 }
 
-# Load the frontend on every path under /portal
+# Load the frontend on every path under /portalW
 website_route_rules = [
     {"from_route": "/portal/<path:app_path>", "to_route": "portal"},
 ]

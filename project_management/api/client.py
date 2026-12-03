@@ -200,7 +200,7 @@ def get_project_details(project_name: str):
 
 
 @frappe.whitelist()
-def review_deliverable(deliverable_name, decision, feedback=None):
+def review_deliverable(deliverable_name : str, decision, feedback=None):
     user = get_current_portal_user("Project Client")
 
     if decision not in ["Accepted", "Changes Requested"]:
