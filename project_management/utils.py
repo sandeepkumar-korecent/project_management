@@ -42,3 +42,22 @@ def is_project_team_member(project_name, user=None):
     if member:
         return True
     return False
+
+
+def is_project_vendor_member(project_name, user=None):
+    if not user:
+        user = frappe.session.user
+
+    member = frappe.db.exists(
+        "Project Vendor Member",
+        {
+            "parent": project_name,
+            "parenttype": "Project",
+            "parentfield": "project_vendor_members",
+            "user": user
+        }
+    )
+
+    if member:
+        return True
+    return False

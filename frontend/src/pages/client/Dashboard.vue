@@ -369,7 +369,6 @@ onMounted(() => {
                     <p class="text-sm font-medium text-slate-600">
                       No projects available
                     </p>
-
                     <p class="mt-1 text-xs text-slate-400">
                       Your assigned projects will appear here.
                     </p>

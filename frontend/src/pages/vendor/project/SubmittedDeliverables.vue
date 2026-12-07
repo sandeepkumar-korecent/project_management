@@ -1,12 +1,45 @@
 
 <script setup lang="ts">
-defineProps<{
+import { ref } from 'vue'
+import SubmitDeliverable from './SubmitDeliverable.vue'
+
+const props = defineProps<{
+  project: any
+  tasks: any[]
   deliverables: any[]
 }>()
+
+const emit = defineEmits<{
+  updated: []
+}>()
+
+const selectedDeliverable = ref<any>(null)
+
+function openResubmission(item: any) {
+  selectedDeliverable.value = item
+}
+
+function closeResubmission() {
+  selectedDeliverable.value = null
+}
+
+function onUpdated() {
+  emit('updated')
+}
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div v-if="selectedDeliverable">
+    <SubmitDeliverable
+      :project="project"
+      :tasks="tasks"
+      :deliverable="selectedDeliverable"
+      @updated="onUpdated"
+      @back="closeResubmission"
+    />
+  </div>
+
+  <div v-else class="space-y-6">
     <div>
       <h1 class="text-2xl font-semibold text-[#14243A]">
         Submitted Deliverables
@@ -77,6 +110,19 @@ defineProps<{
             <p class="mt-2 whitespace-pre-line text-sm text-slate-700">
               {{ item.client_feedback }}
             </p>
+          </div>
+
+          <div
+            v-if="item.status === 'Changes Requested'"
+            class="mt-4"
+          >
+            <button
+              type="button"
+              @click="openResubmission(item)"
+              class="rounded-md bg-[#14243A] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#243B57]"
+            >
+              Resubmit
+            </button>
           </div>
         </div>
       </div>

@@ -147,8 +147,6 @@ watch(portalType, () => {
             >
               Dashboard
             </button>
-
-            
           </div>
         </section>
 

@@ -15,15 +15,14 @@ use_json_request_body = True
 # required_apps = []
 
 # Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "project_management",
-# 		"logo": "/assets/project_management/logo.png",
-# 		"title": "Project Management",
-# 		"route": "/project_management",
-# 		"has_permission": "project_management.api.permission.has_app_permission",
-# 	}
-# ]
+add_to_apps_screen = [
+    {
+        "name": "project_management",
+        "logo": "/assets/project_management/images/images.png",
+        "title": "Project Management",
+        "route": "/desk/project-management",
+    }
+]
 
 # The dock, the rail down the left of the desk, is a document rather than a hook. Author it in
 # Manage Dock on a developer-mode site and press Export to App, and it is written to

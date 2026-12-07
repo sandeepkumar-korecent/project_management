@@ -16,7 +16,6 @@ function getProgress(progress: number) {
   if (!progress) {
     return 0
   }
-
   return Math.min(100, Math.max(0, progress))
 }
 

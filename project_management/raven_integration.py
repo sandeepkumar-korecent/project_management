@@ -39,6 +39,7 @@ def get_project_members(project):
 
 
 
+
 def give_raven_access_to_members(users):
     if not users:
         return
@@ -61,14 +62,12 @@ def give_raven_access_to_members(users):
             pluck="parent"
         )
     )
-
     for user in users:
         if user in existing_raven_users and user in users_with_role:
             continue
-
         user_doc = frappe.get_doc("User", user)
+        user_doc.flags.ignore_permissions = True
         give_raven_access(user_doc)
-
 
 
 def get_or_create_workspace(project):

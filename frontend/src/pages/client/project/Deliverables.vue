@@ -47,7 +47,6 @@ async function reviewDeliverable(item: any, decision: string) {
 
 <template>
   <section class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
       <div>
         <p class="text-xs font-semibold uppercase tracking-wider text-[#52647B]">
@@ -59,7 +58,7 @@ async function reviewDeliverable(item: any, decision: string) {
         </h1>
 
         <p class="mt-2 text-sm text-slate-500">
-          View submitted files and provide your review.
+          View submitted work, check related tasks and provide your review.
         </p>
       </div>
 
@@ -76,14 +75,12 @@ async function reviewDeliverable(item: any, decision: string) {
     </div>
 
     <div class="space-y-4">
-
       <div
         v-for="item in deliverables"
         :key="item.name"
         class="rounded-lg border border-slate-200 p-5"
       >
         <div class="flex flex-wrap items-start justify-between gap-3">
-
           <div>
             <h2 class="font-semibold text-[#14243A]">
               {{ item.deliverable_name }}
@@ -101,7 +98,48 @@ async function reviewDeliverable(item: any, decision: string) {
           <span class="rounded-md bg-[#DCE6F1] px-3 py-1 text-xs font-medium text-[#243B57]">
             {{ item.status }}
           </span>
+        </div>
 
+        <div
+          v-if="item.description"
+          class="mt-4"
+        >
+          <h3 class="text-sm font-semibold text-[#14243A]">
+            Description
+          </h3>
+
+          <p class="mt-1 whitespace-pre-line text-sm text-slate-600">
+            {{ item.description }}
+          </p>
+        </div>
+
+        <div class="mt-4">
+          <h3 class="mb-2 text-sm font-semibold text-[#14243A]">
+            Related Tasks
+          </h3>
+
+          <div
+            v-if="item.tasks?.length"
+            class="space-y-2"
+          >
+            <div
+              v-for="task in item.tasks"
+              :key="task.name"
+              class="rounded-md border border-slate-200 bg-slate-50 px-3 py-2"
+            >
+              <p class="text-sm font-medium text-slate-700">
+                {{ task.task_title }}
+              </p>
+
+              <p class="mt-0.5 text-xs text-slate-500">
+                Task ID: {{ task.name }}
+              </p>
+            </div>
+          </div>
+
+          <p v-else class="text-sm text-slate-500">
+            No tasks linked to this deliverable.
+          </p>
         </div>
 
         <div v-if="item.file" class="mt-4">
@@ -144,7 +182,6 @@ async function reviewDeliverable(item: any, decision: string) {
           ></textarea>
 
           <div class="mt-4 flex flex-wrap gap-3">
-
             <button
               @click="reviewDeliverable(item, 'Accepted')"
               :disabled="reviewing === item.name"
@@ -160,7 +197,6 @@ async function reviewDeliverable(item: any, decision: string) {
             >
               Request Changes
             </button>
-
           </div>
         </div>
 
@@ -175,9 +211,8 @@ async function reviewDeliverable(item: any, decision: string) {
           v-else-if="item.status === 'Changes Requested'"
           class="mt-4 rounded-md bg-[#E8EDF3] p-3 text-sm text-[#243B57]"
         >
-          Changes requested. The team needs to submit an updated deliverable.
+          Changes requested. The vendor needs to submit an updated deliverable.
         </div>
-
       </div>
 
       <div
@@ -186,8 +221,6 @@ async function reviewDeliverable(item: any, decision: string) {
       >
         No deliverables submitted for this project.
       </div>
-
     </div>
-
   </section>
 </template>

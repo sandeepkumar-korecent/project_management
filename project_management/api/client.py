@@ -2,6 +2,7 @@
 import frappe
 from frappe import _
 from frappe.utils import validate_email_address
+from typing import Any
 
 from project_management.api.portal import (
     get_current_portal_user,
@@ -10,7 +11,7 @@ from project_management.api.portal import (
 
 
 @frappe.whitelist()
-def get_dashboard():
+def get_dashboard() -> dict[str, Any]:
     user = get_current_portal_user("Project Client")
 
     projects = get_client_projects(user)
@@ -87,7 +88,7 @@ def get_dashboard():
 
 
 @frappe.whitelist()
-def get_project_details(project_name: str):
+def get_project_details(project_name: str) -> dict[str, Any]:
     user = get_current_portal_user("Project Client")
 
     projects = get_client_projects(user)
@@ -129,6 +130,7 @@ def get_project_details(project_name: str):
         fields=[
             "name",
             "deliverable_name",
+            "description",
             "status",
             "submitted_on",
             "file",
@@ -138,6 +140,62 @@ def get_project_details(project_name: str):
         page_length=100
     )
 
+    deliverable_names = [
+        item.name for item in deliverables
+    ]
+
+    deliverable_tasks = []
+    task_details = []
+
+    if deliverable_names:
+        deliverable_tasks = frappe.get_all(
+            "Deliverable Task",
+            filters={
+                "parent": ["in", deliverable_names],
+                "parenttype": "Deliverable",
+                "parentfield": "tasks"
+            },
+            fields=[
+                "parent",
+                "task"
+            ],
+            order_by="idx asc"
+        )
+
+        task_names = list(set(
+            item.task for item in deliverable_tasks
+        ))
+
+        if task_names:
+            task_details = frappe.get_all(
+                "Task",
+                filters={
+                    "name": ["in", task_names]
+                },
+                fields=[
+                    "name",
+                    "task_title"
+                ]
+            )
+
+    task_title_map = {
+        task.name: task.task_title
+        for task in task_details
+    }
+
+    deliverable_task_map = {}
+
+    for item in deliverable_tasks:
+        if item.parent not in deliverable_task_map:
+            deliverable_task_map[item.parent] = []
+
+        deliverable_task_map[item.parent].append({
+            "name": item.task,
+            "task_title": task_title_map.get(item.task, item.task)
+        })
+
+    for item in deliverables:
+        item["tasks"] = deliverable_task_map.get(item.name, [])
 
     client_members = frappe.get_all(
         "Project Client Member",
@@ -188,7 +246,6 @@ def get_project_details(project_name: str):
             "end_date": project.end_date,
             "description": project.description,
             "client_members": client_members
-
         },
         "tasks": tasks,
         "deliverables": deliverables,
@@ -196,11 +253,12 @@ def get_project_details(project_name: str):
     }
 
 
-    
-
-
 @frappe.whitelist()
-def review_deliverable(deliverable_name : str, decision, feedback=None):
+def review_deliverable(
+    deliverable_name: str,
+    decision: str,
+    feedback: str = ""
+) -> dict[str, Any]:
     user = get_current_portal_user("Project Client")
 
     if decision not in ["Accepted", "Changes Requested"]:
@@ -251,7 +309,11 @@ def review_deliverable(deliverable_name : str, decision, feedback=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def invite_client_member(project_name, full_name, email):
+def invite_client_member(
+    project_name: str,
+    full_name: str,
+    email: str
+) -> dict[str, Any]:
     current_user = get_current_portal_user("Project Client")
 
     projects = get_client_projects(current_user)
@@ -283,6 +345,7 @@ def invite_client_member(project_name, full_name, email):
         )
 
     project = frappe.get_doc("Project", project_name)
+
     for member in project.project_client_members:
         if member.user == email:
             frappe.throw(
@@ -293,6 +356,7 @@ def invite_client_member(project_name, full_name, email):
 
     if user_exists:
         invited_user = frappe.get_doc("User", email)
+
         if invited_user.user_type != "Website User":
             frappe.throw(
                 _("This email already belongs to an internal System User.")
@@ -387,9 +451,11 @@ def invite_client_member(project_name, full_name, email):
     }
 
 
-
 @frappe.whitelist()
-def get_comments(reference_doctype, reference_name):
+def get_comments(
+    reference_doctype: str,
+    reference_name: str
+) -> list[dict[str, Any]]:
     user = get_current_portal_user("Project Client")
 
     if reference_doctype == "Project":
@@ -447,13 +513,18 @@ def get_comments(reference_doctype, reference_name):
 
 
 @frappe.whitelist(methods=["POST"])
-def add_comment(reference_doctype, reference_name, content):
+def add_comment(
+    reference_doctype: str,
+    reference_name: str,
+    content: str
+) -> dict[str, Any]:
     user = get_current_portal_user("Project Client")
 
     content = (content or "").strip()
 
     if not content:
         frappe.throw(_("Please enter a comment."))
+
     if reference_doctype == "Project":
         project_name = reference_name
 
