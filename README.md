@@ -1,293 +1,258 @@
 # Project Management
 
-A Frappe application for managing projects, tasks, time logs, deliverables, and communication between project teams, clients, and vendors.
+A project management app I built on Frappe Framework with a Vue 3 portal for clients and vendors.
 
-It has a Frappe Desk interface for internal users and separate web portals for clients and vendors. Raven is used for project discussions so that internal, client, and vendor conversations remain in separate channels.
+Project managers set up projects, tasks and team members, then keep an eye on progress, time logs and deliverables. Clients follow their projects, comment on tasks and review the work. Vendors see only the tasks assigned to them and submit deliverables. Raven keeps internal, client and vendor conversations in separate channels.
 
-## Features
+## Demo Video
 
-### Projects
+A quick walkthrough of the full flow: client portal, vendor portal, deliverable review and project discussions.
 
-- Create and update projects
-- Assign a Project Manager
-- Add internal team members
-- Add client and vendor members
-- Track project dates, status, and description
+https://drive.google.com/file/d/15ydyFgWSfoWif182BYJ_apB-RVSAdZDv/view?usp=drive_link
+
+## Screenshots
+
+### Client side
+
+**Client Dashboard** – project and task totals, plus the list of assigned projects.
+
+![Client Dashboard](images/Screenshot_from_2026-12-07_14-29-08.png)
+
+**Tasks & Comments** – task status, dates and progress for a project, with a link to view or add comments.
+
+![Client Tasks and Comments](images/Screenshot_from_2026-12-07_14-29-19.png)
+
+**Deliverables & Review** – submitted work, related tasks and the file, with options to accept or request changes.
+
+![Client Deliverables and Review](images/Screenshot_from_2026-12-07_14-29-26.png)
+
+### Vendor side
+
+**Vendor Dashboard** – assigned projects, tasks, deliverables and recent activity.
+
+![Vendor Dashboard](images/Screenshot_from_2026-12-07_14-29-44.png)
+
+**Project Overview** – client, dates and description of an assigned project.
+
+![Vendor Project Overview](images/Screenshot_from_2026-12-07_14-29-53.png)
+
+**Project Tasks** – only the tasks assigned to the logged-in vendor.
+
+![Vendor Project Tasks](images/Screenshot_from_2026-12-07_14-30-09.png)
+
+**Submit Deliverable** – name, description, completed tasks and file upload.
+
+![Submit Deliverable](images/Screenshot_from_2026-12-07_14-30-13.png)
+
+**Submitted Deliverables** – deliverable history with review status.
+
+![Submitted Deliverables](images/Screenshot_from_2026-12-07_14-30-18.png)
+
+### Project discussions
+
+**Raven channel** – each project gets its own private workspace; this is the vendor-facing `external` channel.
+
+![Raven external channel](images/Screenshot_from_2026-12-07_14-30-01.png)
+
+### Internal team side
+
+**Desk Workspace** – task charts, number cards, shortcuts to every list and the reports.
+
+![Desk workspace](images/Screenshot_from_2026-12-07_14-30-48.png)
+
+## What it does
+
+- Create projects with a Project Manager, internal team, client members and vendor members
+- Track project dates, status and description
 - Configure task reminders
-
-### Tasks
-
-- Create tasks under a project
-- Assign a task to a Frappe User
-- Set start date, due date, progress, and completion date
-- Track the status of a task as Open, In Progress, Blocked, or Completed
-- Use Frappe list, calendar, and Gantt views
+- Create tasks under a project and assign them to a Frappe User
+- Track task status (Open, In Progress, Blocked, Completed), progress, due date and completion date
+- Use list, calendar and Gantt views for tasks
 - Restrict task updates to the assigned user
+- Let users plan their day with a personal My Day task list
+- Log time against tasks with start time, end time and calculated time spent
+- Let vendors submit deliverables against their completed tasks
+- Let clients accept a deliverable or request changes (feedback is required for changes)
+- Track delivery status as Submitted, Changes Requested or Accepted
+- Let clients view tasks and add comments on them
+- Create a private Raven workspace per project with separate internal, client and vendor channels
+- Keep Raven membership in sync when project members change
+- Show managers charts, number cards and reports for projects, tasks, deliverables and time
 
-### My Day
+## DocTypes
 
-Users can maintain a personal list of assigned tasks for a selected working day. Each entry can have a plan date and display order.
+The backend uses the standard Frappe `User` document, so no separate custom user is created. The main DocTypes are:
 
-### Time Tracking
+### 1. Client
+The client account. Client users are linked to it and see only its projects.
 
-- Add time logs to tasks
-- Record start time, end time, project, user, and description
-- Show the calculated time spent
-- Limit time log entries to the logged-in user and assigned tasks
+### 2. Vendor
+The vendor account. Vendor users are linked to it and see only its projects.
 
-### Deliverables
+### 3. Project
+The main project record.
 
-- Vendors can submit deliverables from the Vendor Portal
-- A deliverable can be connected to one or more tasks in the same project
-- Project Managers can review the submitted work
-- Delivery status is tracked as Submitted, Changes Requested, or Accepted
-- Review comments and client feedback are stored with the deliverable
+- Name and description
+- Client and vendor
+- Project Manager and team members
+- Client and vendor members
+- Start and end date
+- Status
+- Task reminder settings
 
-### Client Portal
+### 4. Task
+A piece of work under a project.
 
-Client users can:
+- Linked project
+- Assigned user
+- Start date, due date and completion date
+- Status and progress
 
-- Sign in to a separate project portal
-- View projects linked to their client account
-- Open project details and task information
-- View submitted deliverables
-- Submit feedback where review access is enabled
-- Join the client project discussion channel
+### 5. My Day Task
+A personal list of assigned tasks for a working day, with a plan date and display order.
 
-### Vendor Portal
+### 6. Time Log
+Time spent on a task.
 
-Vendor users can:
+- Task, project and user
+- Start and end time
+- Description
+- Calculated time spent
 
-- Sign in to a separate vendor portal
-- View projects linked to their vendor account
-- View only tasks assigned to them
-- View and manage their own deliverables
-- Submit deliverables against project tasks
-- Join the vendor project discussion channel
+### 7. Deliverable
+Work submitted by a vendor.
 
-### Reports and Dashboard
+- Linked project and related tasks (same project only)
+- Description and uploaded file
+- Submitted by, and submission time
+- Status: Submitted, Changes Requested or Accepted
+- Review comments and client feedback
 
-The app includes project, task, and deliverable summaries, along with:
+## Frontend Pages
 
-- Projects by Status chart
-- Tasks by Status chart
-- Deliverables by Status chart
-- Project Progress report
-- Time Tracking report
-- Project and task number cards
+The client and vendor portals are a Vue 3 app served at `/portal`. Internal users work in Frappe Desk.
+
+### Client pages
+
+| Page | What it's for |
+|---|---|
+| Dashboard | Project and task totals, plus the list of projects |
+| Overview | Project details |
+| Discussion | Join the client project channel |
+| Client Members | See who is on the project |
+| Tasks & Comments | Track task progress and add comments |
+| Deliverables & Review | Review submitted work, accept or request changes |
+
+### Vendor pages
+
+| Page | What it's for |
+|---|---|
+| Dashboard | Assigned projects, tasks and recent deliverables |
+| Overview | Project details |
+| Discussion | Join the vendor project channel |
+| Project Tasks | See and update your assigned tasks |
+| Submit Deliverable | Upload completed work against tasks |
+| Submitted Deliverables | See review status and client feedback |
+
+### Desk workspace
+
+| Item | What it's for |
+|---|---|
+| Client, Vendor, Project, Task, My Day Task, Time Log, Deliverable | Standard list views |
+| Time Tracking Report | Time spent by task, project and user |
+| Project Progress Report | Progress across projects |
+| Project Management Report | Combined project summary |
+| Charts | Task Status, Project-Wise Tasks, plus Projects, Tasks and Deliverables by Status |
+| Number cards | Total Projects, Total Tasks, Completed Tasks, Pending Tasks |
 
 ## User Roles
 
 | Role | Access |
 |---|---|
 | System Manager | Full administrative access |
-| Project Manager | Manage projects, team members, tasks, deliverables, reports, and discussions |
+| Project Manager | Manage projects, team members, tasks, deliverables, reports and discussions |
 | Project Team Member | Work on assigned tasks and use project discussions |
 | Project Client | View permitted client projects and use the client portal |
 | Project Vendor | View permitted vendor projects and use the vendor portal |
 
-The app uses the standard Frappe `User` document; no separate custom user document is created.
+## How access works
 
-## How Access Works
+Client and vendor users sign in to the portal with their Frappe account and see only what belongs to them.
 
-Internal users work through Frappe Desk. Client and vendor users work through the Vue-based portal available at `/portal`.
-
-- Client API methods return projects and records belonging to the logged-in client
-- Vendor API methods return projects and records belonging to the logged-in vendor
-- Vendors can see only tasks assigned to their own Frappe User
-- Vendors can see only deliverables submitted by their own Frappe User
-- Portal APIs use the current Frappe session and do not accept an arbitrary user ID
+- Client API methods return only projects and records for the logged-in client
+- Vendor API methods return only projects and records for the logged-in vendor
+- Vendors can see only tasks assigned to their own user
+- Vendors can see only deliverables they submitted
+- Portal APIs use the current Frappe session and never accept a user ID from the browser
 - Document and task permissions are checked on the server
 
-## Project Discussions
+## Project discussions
 
-The app creates a private Raven workspace for each project. Three channels are created:
+The app creates a private Raven workspace for each project, with three channels:
 
 | Channel | Members | Purpose |
 |---|---|---|
-| `internal` | Project Manager and Project Team Members | Internal project discussion |
-| `discussion` | Project Manager, Project Team Members, and Client Members | Client-facing discussion |
-| `external` | Project Manager, Project Team Members, and Vendor Members | Vendor-facing discussion |
+| `internal` | Project Manager and Team Members | Internal discussion |
+| `discussion` | Project Manager, Team Members and Client Members | Client-facing discussion |
+| `external` | Project Manager, Team Members and Vendor Members | Vendor-facing discussion |
 
-Client users do not receive access to the vendor channel, and vendor users do not receive access to the client channel. Project managers and team members can use all project channels from Desk and Raven.
+Clients never get the vendor channel, and vendors never get the client channel. Managers and team members can use all three from Desk and Raven.
 
-When project membership changes, the app updates the associated Raven workspace membership.
+## Project flow
 
-## Tech Stack
+1. The manager creates a project in Frappe Desk.
+2. Team, client and vendor members are added, and the Raven workspace is created.
+3. Tasks are created and assigned.
+4. Team members and vendors work on their tasks and update progress.
+5. Clients follow progress and comment on tasks.
+6. The vendor completes tasks and submits a deliverable with a file.
+7. The client reviews it and accepts it or requests changes with feedback.
+8. The manager follows everything through the dashboard and reports.
 
-- Frappe Framework
-- Python
-- MariaDB
-- Redis
-- Vue 3
-- TypeScript
-- Vue Router
-- Tailwind CSS
-- Vite
-- Raven
+## Tech stack
 
-## App Structure
+Frappe Framework, Python, MariaDB, Redis, Vue 3, TypeScript, Vue Router, Tailwind CSS, Vite and Raven.
 
-```text
-project_management/
-├── frontend/
-│   └── src/
-│       ├── pages/
-│       │   ├── client/
-│       │   └── vendor/
-│       ├── App.vue
-│       ├── main.ts
-│       └── router.ts
-├── images/
-└── project_management/
-    ├── api/
-    ├── project_management/
-    │   ├── dashboard_chart/
-    │   ├── doctype/
-    │   ├── number_card/
-    │   └── report/
-    ├── hooks.py
-    ├── permissions.py
-    ├── raven_integration.py
-    ├── tasks.py
-    └── utils.py
-```
+## Setup
 
-## Requirements
+You'll need Frappe Bench, Node.js and npm, MariaDB, Redis, Git, and Raven if you want project discussions.
 
-Before installing the app, make sure the following are available:
-
-- Frappe Bench
-- A compatible Frappe Framework version
-- Python 3.14 or a Python version supported by the target Frappe version
-- Node.js and npm
-- MariaDB
-- Redis
-- Git
-- Raven, if project discussions are required
-
-## Installation
-
-From the Bench directory:
-
-```bash
-cd ~/frappe/frappe-bench
-```
-
-Add the app:
+From the bench directory:
 
 ```bash
 bench get-app <repository-url>
-```
-
-Install it on a site:
-
-```bash
 bench --site <site-name> install-app project_management
-```
-
-Run migrations:
-
-```bash
 bench --site <site-name> migrate
 bench --site <site-name> clear-cache
 ```
 
-### Install Raven
-
-If Raven is not already installed:
+Install Raven if you don't have it (use a branch compatible with your Frappe version):
 
 ```bash
 bench get-app --branch develop https://github.com/frappe/raven
 bench --site <site-name> install-app raven
 ```
 
-Use the branch and version that are compatible with the target Frappe and Bench installation.
-
-### Build the portal
-
-Install dependencies and build the Vue frontend:
+Build the portal:
 
 ```bash
 cd apps/project_management
 npm install
 npm run build
-```
-
-Build Bench assets:
-
-```bash
 cd ../..
 bench build --app project_management
-```
-
-Start the development server:
-
-```bash
 bench start
 ```
 
-Open the Frappe site in a browser and sign in with a user that has the required role and document permissions.
+During development you can run `npm run dev` from `apps/project_management` instead of building.
 
-## Development Commands
+## Security notes
 
-```bash
-# Run migrations
-bench --site <site-name> migrate
-
-# Clear cached data
-bench --site <site-name> clear-cache
-
-# Run the frontend development server
-cd apps/project_management
-npm run dev
-
-# Build application assets
-cd ~/frappe/frappe-bench
-bench build --app project_management
-```
-
-## Screenshots
-
-
-
-![Project Portal login](images/Screenshot%20from%202026-11-26%2015-50-28.png)
-
-### Portal Views
-![Portal project view](images/Screenshot%20from%202026-11-26%2015-50-40.png)
-
-![Portal project information](images/Screenshot%20from%202026-11-26%2015-50-49.png)
-
-![Project details](images/Screenshot%20from%202026-11-26%2015-51-06.png)
-
-![Project workspace](images/Screenshot%20from%202026-11-26%2015-51-15.png)
-
-
-<p align="center">
-  <img src="images/Screenshot%20from%202026-11-26%2015-51-35.png" alt="Portal dashboard" width="48%">
-  <img src="images/Screenshot%20from%202026-11-26%2015-51-45.png" alt="Project overview" width="48%">
-</p>
-
-<p align="center">
-  <img src="images/Screenshot%20from%202026-11-26%2015-51-59.png" alt="Portal workflow" width="48%">
-  <img src="images/Screenshot%20from%202026-11-26%2015-52-05.png" alt="Project management" width="48%">
-</p>
-
-## Security Notes
-
-- Use server-side permissions; do not rely on hidden frontend controls
-- Keep client and vendor data isolated by account membership
-- Do not trust user IDs sent from the browser
-- Check task assignment and deliverable ownership on the server
-- Keep client and vendor discussions in separate Raven channels
-- Do not commit passwords, API keys, CSRF tokens, or private session cookies
-- Review screenshots before sharing them so they do not contain sensitive company or user data
-
-
-Screen Recording
-<p>https://drive.google.com/file/d/15ydyFgWSfoWif182BYJ_apB-RVSAdZDv/view?usp=drive_link</p>
-
-
+- Permissions are enforced on the server, not by hiding things in the frontend
+- Client and vendor data is isolated by account membership
+- Task assignment and deliverable ownership are checked on the server
+- Don't commit passwords, API keys, CSRF tokens or session cookies
+- Check screenshots for sensitive data before sharing them
 
 ## License
 
