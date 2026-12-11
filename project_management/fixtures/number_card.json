@@ -1,0 +1,62 @@
+[
+  {
+    "doctype": "Number Card",
+    "name": "Pending Tasks",
+    "label": "Pending Tasks",
+    "type": "Document Type",
+    "document_type": "Task",
+    "function": "Count",
+    "filters_json": "[[\"Task\",\"status\",\"!=\",\"Completed\"]]",
+    "dynamic_filters_json": "[]",
+    "is_public": 1,
+    "is_standard": 1,
+    "module": "Project Management",
+    "color": "#F2B661",
+    "background_color": ""
+  },
+  {
+    "doctype": "Number Card",
+    "name": "Completed Tasks",
+    "label": "Completed Tasks",
+    "type": "Document Type",
+    "document_type": "Task",
+    "function": "Count",
+    "filters_json": "[[\"Task\",\"status\",\"=\",\"Completed\"]]",
+    "dynamic_filters_json": "[]",
+    "is_public": 1,
+    "is_standard": 1,
+    "module": "Project Management",
+    "color": "#6CC19A",
+    "background_color": ""
+  },
+  {
+    "doctype": "Number Card",
+    "name": "Total Tasks",
+    "label": "Total Tasks",
+    "type": "Document Type",
+    "document_type": "Task",
+    "function": "Count",
+    "filters_json": "[]",
+    "dynamic_filters_json": "[]",
+    "is_public": 1,
+    "is_standard": 1,
+    "module": "Project Management",
+    "color": "#6FA8DC",
+    "background_color": ""
+  },
+  {
+    "doctype": "Number Card",
+    "name": "Total Projects",
+    "label": "Total Projects",
+    "type": "Document Type",
+    "document_type": "Project",
+    "function": "Count",
+    "filters_json": "[]",
+    "dynamic_filters_json": "[]",
+    "is_public": 1,
+    "is_standard": 1,
+    "module": "Project Management",
+    "color": "#A78BDA",
+    "background_color": ""
+  }
+]

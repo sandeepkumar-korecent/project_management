@@ -1,0 +1,101 @@
+{
+ "charts": [
+  {
+   "chart_name": "Task Status Overview",
+   "label": "Task Status"
+  },
+  {
+   "chart_name": "Tasks by Project",
+   "label": "Project-Wise Tasks"
+  },
+  {
+   "chart_name": "Project Status Overview",
+   "label": "Project Status"
+  },
+  {
+   "chart_name": "Deliverable Status Overview",
+   "label": "Deliverable Status"
+  }
+ ],
+ "content": "[{\"data\": {\"col\": 12, \"text\": \"\\u003cspan class=\\\"h4\\\"\\u003eProject Overview\\u003c/span\\u003e\"}, \"id\": \"pm-title\", \"type\": \"header\"}, {\"data\": {\"col\": 3, \"number_card_name\": \"Pending Tasks\"}, \"id\": \"pm-pending\", \"type\": \"number_card\"}, {\"data\": {\"col\": 3, \"number_card_name\": \"Completed Tasks\"}, \"id\": \"pm-completed\", \"type\": \"number_card\"}, {\"data\": {\"col\": 3, \"number_card_name\": \"Total Tasks\"}, \"id\": \"pm-total-tasks\", \"type\": \"number_card\"}, {\"data\": {\"col\": 3, \"number_card_name\": \"Total Projects\"}, \"id\": \"pm-total-projects\", \"type\": \"number_card\"}, {\"data\": {\"chart_name\": \"Task Status\", \"col\": 6}, \"id\": \"pm-task-status\", \"type\": \"chart\"}, {\"data\": {\"chart_name\": \"Project-Wise Tasks\", \"col\": 6}, \"id\": \"pm-project-tasks\", \"type\": \"chart\"}, {\"data\": {\"chart_name\": \"Project Status\", \"col\": 6}, \"id\": \"pm-project-status\", \"type\": \"chart\"}, {\"data\": {\"chart_name\": \"Deliverable Status\", \"col\": 6}, \"id\": \"pm-deliverable-status\", \"type\": \"chart\"}]",
+ "creation": "2026-11-24 11:12:08.512089",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "airplay",
+ "idx": 0,
+ "indicator_color": "green",
+ "is_hidden": 0,
+ "label": "Project Management",
+ "link_type": "DocType",
+ "links": [],
+ "modified": "2026-12-10 10:31:52.402307",
+ "modified_by": "Administrator",
+ "module": "Project Management",
+ "name": "Project Management",
+ "number_cards": [
+  {
+   "label": "Total Projects",
+   "number_card_name": "Total Projects"
+  },
+  {
+   "label": "Pending Tasks",
+   "number_card_name": "Pending Tasks"
+  },
+  {
+   "label": "Completed Tasks",
+   "number_card_name": "Completed Tasks"
+  },
+  {
+   "label": "Total Tasks",
+   "number_card_name": "Total Tasks"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Project Manager"
+  },
+  {
+   "role": "Project Team Member"
+  }
+ ],
+ "sequence_id": 57.0,
+ "shortcuts": [
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Time Tracking Report",
+   "link_to": "Time Tracking Report",
+   "report_ref_doctype": "Time Log",
+   "type": "Report"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Projects",
+   "link_to": "Project",
+   "stats_filter": "[]",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Project Progress Report",
+   "link_to": "Project Progress Report",
+   "report_ref_doctype": "Project",
+   "type": "Report"
+  }
+ ],
+ "standard": 1,
+ "title": "Project Management",
+ "type": "Workspace"
+}

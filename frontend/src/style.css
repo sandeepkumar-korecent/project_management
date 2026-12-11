@@ -1,1 +1,29 @@
 @import 'frappe-ui/style.css';
+
+@layer base {
+  html {
+    min-height: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+    @apply bg-surface-gray-1 text-ink-gray-8 antialiased;
+  }
+
+  #app {
+    min-height: 100vh;
+  }
+
+  ::selection {
+    background: var(--surface-blue-2);
+    color: var(--ink-gray-9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

@@ -1,7 +1,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { call } from 'frappe-ui'
+import { Alert, Badge, Button, Textarea, call } from 'frappe-ui'
 
 const props = defineProps<{
   deliverables: any[]
@@ -11,6 +11,17 @@ const emit = defineEmits(['updated'])
 
 const reviewing = ref('')
 const reviewMessage = ref('')
+const reviewMessageTheme = ref<'red' | 'green'>('red')
+
+function getStatusTheme(status: string) {
+  if (status === 'Accepted') {
+    return 'green'
+  }
+  if (status === 'Changes Requested') {
+    return 'amber'
+  }
+  return 'blue'
+}
 
 async function reviewDeliverable(item: any, decision: string) {
   reviewMessage.value = ''
@@ -20,6 +31,7 @@ async function reviewDeliverable(item: any, decision: string) {
     !item.new_feedback?.trim()
   ) {
     reviewMessage.value = 'Please enter feedback before requesting changes.'
+    reviewMessageTheme.value = 'red'
     return
   }
 
@@ -36,9 +48,11 @@ async function reviewDeliverable(item: any, decision: string) {
     )
 
     reviewMessage.value = 'Deliverable review saved successfully.'
+    reviewMessageTheme.value = 'green'
     emit('updated')
   } catch (error) {
     reviewMessage.value = 'Unable to save the review. Please try again.'
+    reviewMessageTheme.value = 'red'
   } finally {
     reviewing.value = ''
   }
@@ -46,75 +60,71 @@ async function reviewDeliverable(item: any, decision: string) {
 </script>
 
 <template>
-  <section class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+  <section class="rounded-lg border border-outline-gray-1 bg-white p-6 shadow-sm">
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <p class="text-xs font-semibold uppercase tracking-wider text-[#52647B]">
+        <p class="text-xs font-semibold uppercase tracking-wider text-ink-gray-6">
           Project Management
         </p>
 
-        <h1 class="mt-2 text-2xl font-semibold text-[#14243A]">
+        <h1 class="mt-2 text-2xl font-semibold text-ink-gray-9">
           Deliverables & Review
         </h1>
 
-        <p class="mt-2 text-sm text-slate-500">
+        <p class="mt-2 text-sm text-ink-gray-5">
           View submitted work, check related tasks and provide your review.
         </p>
       </div>
 
-      <span class="rounded-md bg-[#DCE6F1] px-3 py-1.5 text-sm font-medium text-[#243B57]">
-        {{ deliverables.length }} Deliverables
-      </span>
+      <Badge :label="`${deliverables.length} Deliverables`" theme="blue" size="lg" />
     </div>
 
-    <div
+    <Alert
       v-if="reviewMessage"
-      class="mb-5 rounded-md border border-slate-200 bg-[#F3F5F8] p-3 text-sm text-[#243B57]"
-    >
-      {{ reviewMessage }}
-    </div>
+      class="mb-5"
+      :description="reviewMessage"
+      :theme="reviewMessageTheme"
+    />
 
     <div class="space-y-4">
       <div
         v-for="item in deliverables"
         :key="item.name"
-        class="rounded-lg border border-slate-200 p-5"
+        class="rounded-lg border border-outline-gray-1 p-5"
       >
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 class="font-semibold text-[#14243A]">
+            <h2 class="font-semibold text-ink-gray-9">
               {{ item.deliverable_name }}
             </h2>
 
-            <p class="mt-1 text-xs text-slate-500">
+            <p class="mt-1 text-xs text-ink-gray-5">
               Deliverable ID: {{ item.name }}
             </p>
 
-            <p class="mt-1 text-xs text-slate-500">
+            <p class="mt-1 text-xs text-ink-gray-5">
               Submitted: {{ item.submitted_on || '-' }}
             </p>
           </div>
 
-          <span class="rounded-md bg-[#DCE6F1] px-3 py-1 text-xs font-medium text-[#243B57]">
-            {{ item.status }}
-          </span>
+          <Badge :label="item.status" :theme="getStatusTheme(item.status)" />
         </div>
 
         <div
           v-if="item.description"
           class="mt-4"
         >
-          <h3 class="text-sm font-semibold text-[#14243A]">
+          <h3 class="text-sm font-semibold text-ink-gray-9">
             Description
           </h3>
 
-          <p class="mt-1 whitespace-pre-line text-sm text-slate-600">
+          <p class="mt-1 whitespace-pre-line text-sm text-ink-gray-6">
             {{ item.description }}
           </p>
         </div>
 
         <div class="mt-4">
-          <h3 class="mb-2 text-sm font-semibold text-[#14243A]">
+          <h3 class="mb-2 text-sm font-semibold text-ink-gray-9">
             Related Tasks
           </h3>
 
@@ -125,19 +135,19 @@ async function reviewDeliverable(item: any, decision: string) {
             <div
               v-for="task in item.tasks"
               :key="task.name"
-              class="rounded-md border border-slate-200 bg-slate-50 px-3 py-2"
+              class="rounded-md border border-outline-gray-1 bg-surface-gray-1 px-3 py-2"
             >
-              <p class="text-sm font-medium text-slate-700">
+              <p class="text-sm font-medium text-ink-gray-7">
                 {{ task.task_title }}
               </p>
 
-              <p class="mt-0.5 text-xs text-slate-500">
+              <p class="mt-0.5 text-xs text-ink-gray-5">
                 Task ID: {{ task.name }}
               </p>
             </div>
           </div>
 
-          <p v-else class="text-sm text-slate-500">
+          <p v-else class="text-sm text-ink-gray-5">
             No tasks linked to this deliverable.
           </p>
         </div>
@@ -147,7 +157,7 @@ async function reviewDeliverable(item: any, decision: string) {
             :href="item.file"
             target="_blank"
             rel="noopener noreferrer"
-            class="text-sm font-medium text-[#243B57] hover:underline"
+            class="text-sm font-medium text-ink-blue-link hover:underline"
           >
             View Submitted File
           </a>
@@ -155,69 +165,72 @@ async function reviewDeliverable(item: any, decision: string) {
 
         <div
           v-if="item.client_feedback"
-          class="mt-4 rounded-md border border-slate-200 bg-[#F3F5F8] p-3"
+          class="mt-4 rounded-md border border-outline-gray-1 bg-surface-gray-1 p-3"
         >
-          <p class="text-xs font-semibold text-[#52647B]">
+          <p class="text-xs font-semibold text-ink-gray-6">
             Client Feedback
           </p>
 
-          <p class="mt-1 whitespace-pre-line text-sm text-slate-700">
+          <p class="mt-1 whitespace-pre-line text-sm text-ink-gray-7">
             {{ item.client_feedback }}
           </p>
         </div>
 
         <div
           v-if="item.status === 'Submitted'"
-          class="mt-5 border-t border-slate-200 pt-4"
+          class="mt-5 border-t border-outline-gray-1 pt-4"
         >
-          <h3 class="mb-2 text-sm font-semibold text-[#14243A]">
+          <h3 class="mb-2 text-sm font-semibold text-ink-gray-9">
             Review Deliverable
           </h3>
 
-          <textarea
+          <Textarea
             v-model="item.new_feedback"
-            rows="3"
+            :rows="3"
             placeholder="Enter feedback here. Feedback is required when requesting changes."
-            class="w-full rounded-md border border-slate-300 p-3 text-sm outline-none focus:border-[#243B57] focus:ring-1 focus:ring-[#243B57]"
-          ></textarea>
+            variant="outline"
+            size="md"
+            class="w-full"
+          />
 
           <div class="mt-4 flex flex-wrap gap-3">
-            <button
+            <Button
+              label="Accept Deliverable"
+              variant="solid"
+              theme="blue"
+              :loading="reviewing === item.name"
+              loading-text="Saving..."
               @click="reviewDeliverable(item, 'Accepted')"
-              :disabled="reviewing === item.name"
-              class="rounded-md bg-[#14243A] px-5 py-2 text-sm font-medium text-white hover:bg-[#243B57] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {{ reviewing === item.name ? 'Saving...' : 'Accept Deliverable' }}
-            </button>
+            />
 
-            <button
+            <Button
+              label="Request Changes"
+              variant="outline"
+              theme="gray"
               @click="reviewDeliverable(item, 'Changes Requested')"
               :disabled="reviewing === item.name"
-              class="rounded-md border border-[#243B57] px-5 py-2 text-sm font-medium text-[#243B57] hover:bg-[#DCE6F1] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Request Changes
-            </button>
+            />
           </div>
         </div>
 
-        <div
+        <Alert
           v-else-if="item.status === 'Accepted'"
-          class="mt-4 rounded-md bg-[#DCE6F1] p-3 text-sm font-medium text-[#243B57]"
-        >
-          Deliverable accepted.
-        </div>
+          class="mt-4"
+          description="Deliverable accepted."
+          theme="green"
+        />
 
-        <div
+        <Alert
           v-else-if="item.status === 'Changes Requested'"
-          class="mt-4 rounded-md bg-[#E8EDF3] p-3 text-sm text-[#243B57]"
-        >
-          Changes requested. The vendor needs to submit an updated deliverable.
-        </div>
+          class="mt-4"
+          description="Changes requested. The vendor needs to submit an updated deliverable."
+          theme="amber"
+        />
       </div>
 
       <div
         v-if="deliverables.length === 0"
-        class="py-8 text-center text-sm text-slate-500"
+        class="py-8 text-center text-sm text-ink-gray-5"
       >
         No deliverables submitted for this project.
       </div>
