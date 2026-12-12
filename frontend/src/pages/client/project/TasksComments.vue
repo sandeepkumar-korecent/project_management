@@ -1,262 +1,179 @@
-
 <script setup lang="ts">
-import { ref } from 'vue'
-import { Alert, Badge, Button, Progress, Textarea, call } from 'frappe-ui'
+import { ref } from "vue";
+import {
+	Avatar,
+	Button,
+	Dialog,
+	ErrorMessage,
+	LoadingText,
+	Progress,
+	Textarea,
+	useCall,
+} from "frappe-ui";
+import { List, ListCell, ListHeader, ListHeaderCell, ListRow, ListRows } from "frappe-ui/list";
+import StatusBadge from "../../../components/StatusBadge.vue";
+import EmptyState from "../../../components/EmptyState.vue";
+import {
+	formatDate,
+	formatDateTime,
+	portalMethod,
+	tableColumns,
+	useProject,
+	type Task,
+} from "../../../portal";
 
-defineProps<{
-  tasks: any[]
-}>()
-
-const activeTaskComments = ref('')
-const taskComments = ref<Record<string, any[]>>({})
-const taskCommentInputs = ref<Record<string, string>>({})
-const taskCommentLoading = ref('')
-const taskCommentError = ref('')
-
-function getProgress(progress: number) {
-  if (!progress) {
-    return 0
-  }
-  return Math.min(100, Math.max(0, progress))
+interface Comment {
+	name: string;
+	content: string;
+	comment_by: string;
+	full_name?: string;
+	creation: string;
 }
 
-async function toggleTaskComments(taskName: string) {
-  if (activeTaskComments.value === taskName) {
-    activeTaskComments.value = ''
-    return
-  }
+const { project } = useProject();
 
-  activeTaskComments.value = taskName
+const activeTask = ref<Task | null>(null);
+const commentsOpen = ref(false);
+const newComment = ref("");
 
-  if (taskComments.value[taskName]) {
-    return
-  }
+const comments = useCall<Comment[], { reference_doctype: string; reference_name: string }>({
+	url: portalMethod("client", "get_comments"),
+	params: () => ({ reference_doctype: "Task", reference_name: activeTask.value?.name ?? "" }),
+	immediate: false,
+});
 
-  try {
-    const response = await call(
-      'project_management.api.client.get_comments',
-      {
-        reference_doctype: 'Task',
-        reference_name: taskName
-      }
-    )
+const addComment = useCall<
+	unknown,
+	{ reference_doctype: string; reference_name: string; content: string }
+>({
+	url: portalMethod("client", "add_comment"),
+	method: "POST",
+	immediate: false,
+	onSuccess: () => {
+		newComment.value = "";
+		comments.reload();
+	},
+});
 
-    taskComments.value[taskName] = response || []
-  } catch (error) {
-    taskComments.value[taskName] = []
-  }
+function openComments(task: Task) {
+	activeTask.value = task;
+	newComment.value = "";
+	commentsOpen.value = true;
+	comments.reload();
 }
 
-async function addTaskComment(taskName: string) {
-  const content = taskCommentInputs.value[taskName] || ''
-
-  if (!content.trim()) {
-    return
-  }
-
-  taskCommentError.value = ''
-  taskCommentLoading.value = taskName
-
-  try {
-    await call(
-      'project_management.api.client.add_comment',
-      {
-        reference_doctype: 'Task',
-        reference_name: taskName,
-        content: content.trim()
-      }
-    )
-
-    taskCommentInputs.value[taskName] = ''
-
-    const response = await call(
-      'project_management.api.client.get_comments',
-      {
-        reference_doctype: 'Task',
-        reference_name: taskName
-      }
-    )
-
-    taskComments.value[taskName] = response || []
-  } catch (error) {
-    taskCommentError.value = 'Unable to add task comment. Please try again.'
-  } finally {
-    taskCommentLoading.value = ''
-  }
+async function postComment() {
+	if (!activeTask.value || !newComment.value.trim()) {
+		return;
+	}
+	try {
+		await addComment.submit({
+			reference_doctype: "Task",
+			reference_name: activeTask.value.name,
+			content: newComment.value.trim(),
+		});
+	} catch {
+		return;
+	}
 }
 </script>
 
 <template>
-  <section class="rounded-lg border border-outline-gray-1 bg-white p-6 shadow-sm">
+	<section v-if="project.data" class="space-y-3">
+		<h2 class="text-lg font-semibold text-ink-gray-8">
+			Tasks
+			<span class="ml-1 text-base font-normal text-ink-gray-5">{{
+				project.data.tasks.length
+			}}</span>
+		</h2>
 
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <p class="text-xs font-semibold uppercase tracking-wider text-ink-gray-6">
-          Project Management
-        </p>
+		<EmptyState
+			v-if="!project.data.tasks.length"
+			icon="lucide-list-checks"
+			title="No tasks yet"
+		/>
+		<List v-else :columns="tableColumns" :row-height="56" class="-mx-3 list-row-px-3">
+			<ListHeader>
+				<ListHeaderCell>Task</ListHeaderCell>
+				<ListHeaderCell>Status</ListHeaderCell>
+				<ListHeaderCell class="max-md:hidden">Due</ListHeaderCell>
+				<ListHeaderCell class="max-md:hidden">Progress</ListHeaderCell>
+			</ListHeader>
+			<ListRows :items="project.data.tasks" row-key="name" v-slot="{ item, value }">
+				<ListRow :value="value" @click="openComments(item)">
+					<ListCell>
+						<div class="min-w-0">
+							<p class="truncate text-base text-ink-gray-8">{{ item.task_title }}</p>
+							<p class="mt-1.5 text-sm tabular-nums text-ink-gray-5">
+								{{ item.name }}
+							</p>
+						</div>
+					</ListCell>
+					<ListCell><StatusBadge :status="item.status" /></ListCell>
+					<ListCell class="text-sm text-ink-gray-7 max-md:hidden">{{
+						formatDate(item.due_date)
+					}}</ListCell>
+					<ListCell class="gap-2 max-md:hidden">
+						<Progress :value="item.progress ?? 0" size="sm" class="flex-1" />
+						<span class="w-9 text-right text-sm tabular-nums text-ink-gray-5">
+							{{ Math.round(item.progress ?? 0) }}%
+						</span>
+					</ListCell>
+				</ListRow>
+			</ListRows>
+		</List>
 
-        <h1 class="mt-2 text-2xl font-semibold text-ink-gray-9">
-          Tasks & Comments
-        </h1>
+		<Dialog v-model:open="commentsOpen" :title="activeTask?.task_title" size="xl">
+			<div class="space-y-5">
+				<div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-gray-5">
+					<StatusBadge :status="activeTask?.status" />
+					<span>Start {{ formatDate(activeTask?.start_date) }}</span>
+					<span>Due {{ formatDate(activeTask?.due_date) }}</span>
+				</div>
 
-        <p class="mt-2 text-sm text-ink-gray-5">
-          Track task progress and communicate about individual tasks.
-        </p>
-      </div>
+				<ErrorMessage v-if="comments.error" :message="comments.error.message" />
+				<LoadingText v-else-if="comments.loading && !comments.data" />
+				<p v-else-if="!comments.data?.length" class="text-p-sm text-ink-gray-5">
+					No comments yet. Start the conversation below.
+				</p>
+				<ul v-else class="divide-y divide-outline-gray-1">
+					<li
+						v-for="comment in comments.data"
+						:key="comment.name"
+						class="flex gap-3 py-3"
+					>
+						<Avatar :label="comment.full_name || comment.comment_by" size="md" />
+						<div class="min-w-0 flex-1">
+							<div class="flex items-baseline justify-between gap-3">
+								<p class="truncate text-base font-medium text-ink-gray-8">
+									{{ comment.full_name || comment.comment_by }}
+								</p>
+								<p class="shrink-0 text-sm text-ink-gray-5">
+									{{ formatDateTime(comment.creation) }}
+								</p>
+							</div>
+							<p class="mt-1.5 whitespace-pre-line text-p-base text-ink-gray-7">
+								{{ comment.content }}
+							</p>
+						</div>
+					</li>
+				</ul>
 
-      <Badge :label="`${tasks.length} Tasks`" theme="blue" size="lg" />
-    </div>
-
-    <div class="overflow-x-auto">
-      <table class="w-full text-left text-sm">
-
-        <thead class="bg-surface-gray-1 text-xs uppercase tracking-wider text-ink-gray-6">
-          <tr>
-            <th class="px-4 py-3 font-semibold">Task</th>
-            <th class="px-4 py-3 font-semibold">Status</th>
-            <th class="px-4 py-3 font-semibold">Start Date</th>
-            <th class="px-4 py-3 font-semibold">Due Date</th>
-            <th class="px-4 py-3 font-semibold">Progress</th>
-          </tr>
-        </thead>
-
-        <tbody>
-
-          <template v-for="task in tasks" :key="task.name">
-
-            <tr class="border-b border-outline-gray-1">
-
-              <td class="px-4 py-4">
-                <p class="font-medium text-ink-gray-9">
-                  {{ task.task_title }}
-                </p>
-
-                <p class="mt-1 text-xs text-ink-gray-4">
-                  {{ task.name }}
-                </p>
-
-                <Button
-                  :label="activeTaskComments === task.name ? 'Hide Comments' : 'View / Add Comments'"
-                  @click="toggleTaskComments(task.name)"
-                  class="mt-2"
-                  variant="ghost"
-                  theme="blue"
-                  size="sm"
-                />
-              </td>
-
-              <td class="px-4 py-4">
-                <Badge :label="task.status" theme="blue" />
-              </td>
-
-              <td class="px-4 py-4 text-ink-gray-6">
-                {{ task.start_date || '-' }}
-              </td>
-
-              <td class="px-4 py-4 text-ink-gray-6">
-                {{ task.due_date || '-' }}
-              </td>
-
-              <td class="min-w-40 px-4 py-4">
-                <div class="mb-2 flex justify-between text-xs">
-                  <span class="text-ink-gray-5">Progress</span>
-
-                  <span class="font-semibold text-ink-blue-link">
-                    {{ getProgress(task.progress) }}%
-                  </span>
-                </div>
-
-                <Progress
-                  :value="getProgress(task.progress)"
-                  label="Progress"
-                  size="lg"
-                />
-              </td>
-
-            </tr>
-
-            <tr
-              v-if="activeTaskComments === task.name"
-              class="border-b border-outline-gray-1 bg-surface-gray-1"
-            >
-              <td colspan="5" class="px-4 py-5">
-
-                <h2 class="mb-4 font-semibold text-ink-gray-9">
-                  Comments for {{ task.task_title }}
-                </h2>
-
-                <div class="space-y-3">
-
-                  <div
-                    v-for="comment in (taskComments[task.name] || [])"
-                    :key="comment.name"
-                    class="rounded-md border border-outline-gray-1 bg-white p-3"
-                  >
-                    <div class="flex flex-wrap justify-between gap-2">
-                      <p class="text-sm font-semibold text-ink-gray-9">
-                        {{ comment.full_name }}
-                      </p>
-
-                      <p class="text-xs text-ink-gray-4">
-                        {{ comment.creation }}
-                      </p>
-                    </div>
-
-                    <p class="mt-2 whitespace-pre-line text-sm text-ink-gray-6">
-                      {{ comment.content }}
-                    </p>
-                  </div>
-
-                  <Alert
-                    v-if="taskCommentError"
-                    :description="taskCommentError"
-                    theme="red"
-                  />
-
-                  <p
-                    v-if="taskComments[task.name]?.length === 0"
-                    class="text-sm text-ink-gray-5"
-                  >
-                    No comments on this task yet.
-                  </p>
-
-                </div>
-
-                <div class="mt-4">
-                  <Textarea
-                    v-model="taskCommentInputs[task.name]"
-                    variant="outline"
-                    size="md"
-                    :rows="2"
-                    placeholder="Write a comment about this task..."
-                    class="w-full bg-white"
-                  />
-
-                  <Button
-                    label="Post Comment"
-                    variant="solid"
-                    theme="blue"
-                    :loading="taskCommentLoading === task.name"
-                    loading-text="Posting..."
-                    @click="addTaskComment(task.name)"
-                    class="mt-3"
-                  />
-                </div>
-
-              </td>
-            </tr>
-
-          </template>
-
-          <tr v-if="tasks.length === 0">
-            <td colspan="5" class="px-4 py-8 text-center text-ink-gray-5">
-              No tasks found for this project.
-            </td>
-          </tr>
-
-        </tbody>
-      </table>
-    </div>
-
-  </section>
+				<form class="space-y-3" @submit.prevent="postComment">
+					<Textarea v-model="newComment" label="Add a comment" :rows="3" />
+					<ErrorMessage v-if="addComment.error" :message="addComment.error.message" />
+					<div class="flex justify-end">
+						<Button
+							label="Post comment"
+							variant="solid"
+							theme="gray"
+							type="submit"
+							:loading="addComment.loading"
+							:disabled="!newComment.trim()"
+						/>
+					</div>
+				</form>
+			</div>
+		</Dialog>
+	</section>
 </template>
