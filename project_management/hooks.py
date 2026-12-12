@@ -36,10 +36,6 @@ add_to_apps_screen = [
 # Includes in <head>
 # ------------------
 
-# include js, css files in header of desk.html
-app_include_css = "/assets/project_management/css/dashboard.css?v=20261211-4"
-app_include_js = "/assets/project_management/js/project_management.js?v=20261211-2"
-
 fixtures = [
     {
         "dt": "Dashboard Chart",
