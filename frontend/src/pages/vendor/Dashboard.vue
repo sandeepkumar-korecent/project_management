@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { Breadcrumbs, Button, ErrorMessage, LoadingText, PageHeader, Progress } from "frappe-ui";
+import { Button, ErrorMessage, LoadingText, Progress } from "frappe-ui";
 import { List, ListCell, ListHeader, ListHeaderCell, ListRow, ListRows } from "frappe-ui/list";
+import PortalHeader from "../../components/PortalHeader.vue";
 import StatStrip from "../../components/StatStrip.vue";
 import StatusBadge from "../../components/StatusBadge.vue";
 import EmptyState from "../../components/EmptyState.vue";
@@ -18,15 +19,18 @@ const projectNames = computed(() =>
 </script>
 
 <template>
-	<PageHeader>
-		<Breadcrumbs :items="[{ label: 'Dashboard', route: '/vendor/dashboard' }]" />
-		<Button
-			label="Refresh"
-			icon-left="lucide-refresh-cw"
-			:loading="dashboard.loading"
-			@click="dashboard.reload()"
-		/>
-	</PageHeader>
+	<PortalHeader :crumbs="[{ label: 'Dashboard', route: '/vendor/dashboard' }]">
+		<template #actions="{ compact }">
+			<Button
+				label="Refresh"
+				:icon="compact ? 'lucide-refresh-cw' : undefined"
+				:icon-left="compact ? undefined : 'lucide-refresh-cw'"
+				:variant="compact ? 'ghost' : 'subtle'"
+				:loading="dashboard.loading"
+				@click="dashboard.reload()"
+			/>
+		</template>
+	</PortalHeader>
 
 	<div class="mx-auto max-w-4xl space-y-8 px-3 pb-10 pt-6 sm:px-5">
 		<ErrorMessage v-if="dashboard.error" :message="dashboard.error.message" />

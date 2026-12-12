@@ -18,6 +18,16 @@ export const router = createRouter({
           component: () => import("./pages/client/Dashboard.vue"),
         },
         {
+          path: "projects",
+          component: () => import("./pages/Projects.vue"),
+          props: { portal: "client" },
+        },
+        {
+          path: "account",
+          component: () => import("./pages/Account.vue"),
+          props: { portal: "client" },
+        },
+        {
           path: "project/:projectName",
           component: () => import("./pages/ProjectDetails.vue"),
           props: { portal: "client" },
@@ -58,6 +68,16 @@ export const router = createRouter({
         {
           path: "dashboard",
           component: () => import("./pages/vendor/Dashboard.vue"),
+        },
+        {
+          path: "projects",
+          component: () => import("./pages/Projects.vue"),
+          props: { portal: "vendor" },
+        },
+        {
+          path: "account",
+          component: () => import("./pages/Account.vue"),
+          props: { portal: "vendor" },
         },
         {
           path: "project/:projectName",

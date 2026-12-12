@@ -3,20 +3,29 @@ import { computed, provide } from "vue";
 import { useRoute } from "vue-router";
 import {
 	DesktopShell,
+	MobileNav,
+	MobileNavItem,
+	MobileShell,
 	ScrollArea,
 	Sidebar,
 	SidebarHeader,
 	SidebarItem,
 	SidebarLabel,
 	useCall,
-	useColorScheme,
 } from "frappe-ui";
-import { dashboardKey, portalMethod, useLogout, type Dashboard, type Portal } from "../portal";
+import {
+	dashboardKey,
+	isPhone,
+	portalMethod,
+	useDarkMode,
+	useLogout,
+	type Dashboard,
+	type Portal,
+} from "../portal";
 
 const props = defineProps<{ portal: Portal }>();
 
 const route = useRoute();
-const { resolvedColorScheme, setColorScheme } = useColorScheme();
 
 const dashboard = useCall<Dashboard>({
 	url: portalMethod(props.portal, "get_dashboard"),
@@ -25,13 +34,13 @@ provide(dashboardKey, dashboard);
 
 const logout = useLogout();
 
-const isDark = computed(() => resolvedColorScheme.value === "dark");
+const darkMode = useDarkMode();
 
 const menuItems = computed(() => [
 	{
-		label: isDark.value ? "Light mode" : "Dark mode",
-		icon: isDark.value ? "lucide-sun" : "lucide-moon",
-		onClick: () => setColorScheme(isDark.value ? "light" : "dark"),
+		label: darkMode.value ? "Light mode" : "Dark mode",
+		icon: darkMode.value ? "lucide-sun" : "lucide-moon",
+		onClick: () => (darkMode.value = !darkMode.value),
 	},
 	{
 		label: "Log out",
@@ -42,7 +51,30 @@ const menuItems = computed(() => [
 </script>
 
 <template>
-	<div class="h-screen w-full bg-surface-base text-ink-gray-9">
+	<MobileShell v-if="isPhone" class="text-ink-gray-9">
+		<RouterView />
+		<template #nav>
+			<MobileNav>
+				<MobileNavItem
+					label="Dashboard"
+					icon="lucide-layout-dashboard"
+					:route="`/${portal}/dashboard`"
+				/>
+				<MobileNavItem
+					label="Projects"
+					icon="lucide-folder-kanban"
+					:route="`/${portal}/projects`"
+					:active="route.path.startsWith(`/${portal}/project`)"
+				/>
+				<MobileNavItem
+					label="Account"
+					icon="lucide-circle-user"
+					:route="`/${portal}/account`"
+				/>
+			</MobileNav>
+		</template>
+	</MobileShell>
+	<div v-else class="h-screen w-full bg-surface-base text-ink-gray-9">
 		<DesktopShell>
 			<template #sidebar>
 				<Sidebar width="14rem" class="border-r" aria-label="Project portal">

@@ -1,5 +1,5 @@
-import { inject, type InjectionKey } from "vue";
-import { dayjs, useCall } from "frappe-ui";
+import { computed, inject, ref, type InjectionKey } from "vue";
+import { dayjs, useCall, useColorScheme } from "frappe-ui";
 
 export type Portal = "client" | "vendor";
 
@@ -156,5 +156,20 @@ export function useLogout() {
     method: "POST",
     immediate: false,
     onSuccess: redirectToLogin,
+  });
+}
+
+const phoneQuery = window.matchMedia("(max-width: 767px)");
+export const isPhone = ref(phoneQuery.matches);
+phoneQuery.addEventListener(
+  "change",
+  (event) => (isPhone.value = event.matches)
+);
+
+export function useDarkMode() {
+  const { resolvedColorScheme, setColorScheme } = useColorScheme();
+  return computed({
+    get: () => resolvedColorScheme.value === "dark",
+    set: (dark: boolean) => setColorScheme(dark ? "dark" : "light"),
   });
 }

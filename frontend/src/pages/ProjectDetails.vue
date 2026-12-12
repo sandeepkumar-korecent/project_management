@@ -1,17 +1,8 @@
 <script setup lang="ts">
 import { computed, provide } from "vue";
 import { useRoute } from "vue-router";
-import {
-	Breadcrumbs,
-	Button,
-	ErrorMessage,
-	LoadingText,
-	PageHeader,
-	TabList,
-	Tabs,
-	TabTrigger,
-	useCall,
-} from "frappe-ui";
+import { Button, ErrorMessage, LoadingText, TabList, Tabs, TabTrigger, useCall } from "frappe-ui";
+import PortalHeader from "../components/PortalHeader.vue";
 import { portalMethod, projectKey, type Portal, type ProjectDetails } from "../portal";
 
 const props = defineProps<{ portal: Portal }>();
@@ -63,18 +54,26 @@ const discussionUrl = computed(() => {
 </script>
 
 <template>
-	<PageHeader>
-		<Breadcrumbs
-			:items="[
-				{ label: 'Dashboard', route: `/${portal}/dashboard` },
-				{
-					label: details.data?.project.project_name ?? projectName,
-					route: `/${portal}/project/${projectName}`,
-				},
-			]"
-		/>
-		<Button label="Discussion" icon-left="lucide-messages-square" :link="discussionUrl" />
-	</PageHeader>
+	<PortalHeader
+		:crumbs="[
+			{ label: 'Dashboard', route: `/${portal}/dashboard` },
+			{
+				label: details.data?.project.project_name ?? projectName,
+				route: `/${portal}/project/${projectName}`,
+			},
+		]"
+		:back-route="`/${portal}/projects`"
+	>
+		<template #actions="{ compact }">
+			<Button
+				label="Discussion"
+				:icon="compact ? 'lucide-messages-square' : undefined"
+				:icon-left="compact ? undefined : 'lucide-messages-square'"
+				:variant="compact ? 'ghost' : 'subtle'"
+				:link="discussionUrl"
+			/>
+		</template>
+	</PortalHeader>
 
 	<div class="mx-auto max-w-4xl px-3 pb-10 pt-4 sm:px-5">
 		<Tabs>
