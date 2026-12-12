@@ -1,153 +1,119 @@
-
 <script setup lang="ts">
-import { ref } from 'vue'
-import { Badge, Button } from 'frappe-ui'
-import SubmitDeliverable from './SubmitDeliverable.vue'
+import { ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { Button } from "frappe-ui";
+import { List, ListCell, ListHeader, ListHeaderCell, ListRow, ListRows } from "frappe-ui/list";
+import StatusBadge from "../../../components/StatusBadge.vue";
+import EmptyState from "../../../components/EmptyState.vue";
+import SubmitDeliverableDialog from "../../../components/SubmitDeliverableDialog.vue";
+import {
+	deliverableColumns,
+	formatDate,
+	plainText,
+	useProject,
+	type Deliverable,
+} from "../../../portal";
 
-const props = defineProps<{
-  project: any
-  tasks: any[]
-  deliverables: any[]
-}>()
+const route = useRoute();
+const router = useRouter();
+const { project, reload } = useProject();
 
-const emit = defineEmits<{
-  updated: []
-}>()
+const dialogOpen = ref(false);
+const resubmitting = ref<Deliverable | null>(null);
 
-const selectedDeliverable = ref<any>(null)
-
-function openResubmission(item: any) {
-  selectedDeliverable.value = item
+function openDialog(deliverable: Deliverable | null = null) {
+	resubmitting.value = deliverable;
+	dialogOpen.value = true;
 }
 
-function closeResubmission() {
-  selectedDeliverable.value = null
-}
-
-function onUpdated() {
-  emit('updated')
-}
-
-function getStatusTheme(status: string) {
-  if (status === 'Accepted') {
-    return 'green'
-  }
-  if (status === 'Changes Requested') {
-    return 'amber'
-  }
-  if (status === 'Submitted') {
-    return 'blue'
-  }
-  return 'gray'
-}
+watch(
+	() => route.query.submit,
+	(submit) => {
+		if (submit) {
+			openDialog();
+			router.replace({ query: {} });
+		}
+	},
+	{ immediate: true }
+);
 </script>
 
 <template>
-  <div v-if="selectedDeliverable">
-    <SubmitDeliverable
-      :project="project"
-      :tasks="tasks"
-      :deliverable="selectedDeliverable"
-      @updated="onUpdated"
-      @back="closeResubmission"
-    />
-  </div>
+	<section v-if="project.data" class="space-y-3">
+		<div class="flex items-center justify-between gap-4">
+			<h2 class="whitespace-nowrap text-lg font-semibold text-ink-gray-8">
+				My deliverables
+				<span class="ml-1 text-base font-normal text-ink-gray-5">{{
+					project.data.deliverables.length
+				}}</span>
+			</h2>
+			<Button
+				label="Submit deliverable"
+				icon-left="lucide-upload"
+				variant="solid"
+				theme="gray"
+				@click="openDialog()"
+			/>
+		</div>
 
-  <div v-else class="space-y-6">
-    <div>
-      <h1 class="text-2xl font-semibold text-ink-gray-9">
-        Submitted Deliverables
-      </h1>
+		<EmptyState
+			v-if="!project.data.deliverables.length"
+			icon="lucide-package"
+			title="No deliverables yet"
+			description="Submit your completed tasks for client review."
+		/>
+		<List v-else :columns="deliverableColumns('7rem')" :row-height="64">
+			<ListHeader>
+				<ListHeaderCell>Deliverable</ListHeaderCell>
+				<ListHeaderCell class="max-md:hidden">Status</ListHeaderCell>
+				<ListHeaderCell class="max-md:hidden">Submitted</ListHeaderCell>
+				<ListHeaderCell />
+			</ListHeader>
+			<ListRows :items="project.data.deliverables" row-key="name" v-slot="{ item, value }">
+				<ListRow :value="value">
+					<ListCell>
+						<div class="min-w-0">
+							<p class="truncate text-base text-ink-gray-8">
+								{{ item.deliverable_name }}
+							</p>
+							<div class="mt-1.5 flex min-w-0 items-center gap-2">
+								<StatusBadge class="md:hidden" :status="item.status" />
+								<p class="truncate text-sm text-ink-gray-5">
+									{{ plainText(item.client_feedback) || item.name }}
+								</p>
+							</div>
+						</div>
+					</ListCell>
+					<ListCell class="max-md:hidden"
+						><StatusBadge :status="item.status"
+					/></ListCell>
+					<ListCell class="text-sm text-ink-gray-7 max-md:hidden">
+						{{ formatDate(item.submitted_on) }}
+					</ListCell>
+					<ListCell class="justify-end gap-1">
+						<Button
+							v-if="item.file"
+							variant="ghost"
+							icon="lucide-paperclip"
+							:link="item.file"
+							:aria-label="`Open file for ${item.deliverable_name}`"
+						/>
+						<Button
+							v-if="item.status === 'Changes Requested'"
+							label="Resubmit"
+							@click="openDialog(item)"
+						/>
+					</ListCell>
+				</ListRow>
+			</ListRows>
+		</List>
 
-      <p class="mt-1 text-sm text-ink-gray-5">
-        View your submitted work and feedback from the client.
-      </p>
-    </div>
-
-    <section class="rounded-lg border border-outline-gray-1 bg-white p-6">
-      <div class="mb-5">
-        <h2 class="text-lg font-semibold text-ink-gray-9">
-          Deliverable History
-        </h2>
-
-        <p class="mt-1 text-sm text-ink-gray-5">
-          {{ deliverables.length }} deliverable(s) submitted.
-        </p>
-      </div>
-
-      <div v-if="deliverables.length > 0" class="space-y-4">
-        <div
-          v-for="item in deliverables"
-          :key="item.name"
-          class="rounded-lg border border-outline-gray-1 p-5"
-        >
-          <div class="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h3 class="font-semibold text-ink-gray-9">
-                {{ item.deliverable_name }}
-              </h3>
-
-              <p class="mt-1 text-xs text-ink-gray-5">
-                Submitted: {{ item.submitted_on || '-' }}
-              </p>
-            </div>
-
-            <Badge
-              :label="item.status || 'Not specified'"
-              :theme="getStatusTheme(item.status)"
-            />
-          </div>
-
-          <div class="mt-4 border-t border-outline-gray-1 pt-4">
-            <a
-              v-if="item.file"
-              :href="item.file"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-sm font-medium text-ink-blue-link hover:underline"
-            >
-              View Submitted File
-            </a>
-
-            <p v-else class="text-sm text-ink-gray-4">
-              No file attached.
-            </p>
-          </div>
-
-          <div
-            v-if="item.client_feedback"
-            class="mt-4 rounded-md bg-surface-gray-1 p-4"
-          >
-            <p class="text-xs font-semibold uppercase tracking-wide text-ink-gray-5">
-              Client Feedback
-            </p>
-
-            <p class="mt-2 whitespace-pre-line text-sm text-ink-gray-7">
-              {{ item.client_feedback }}
-            </p>
-          </div>
-
-          <div
-            v-if="item.status === 'Changes Requested'"
-            class="mt-4"
-          >
-            <Button
-              label="Resubmit"
-              variant="solid"
-              theme="blue"
-              type="button"
-              @click="openResubmission(item)"
-            />
-          </div>
-        </div>
-      </div>
-
-      <div
-        v-else
-        class="py-12 text-center text-sm text-ink-gray-5"
-      >
-        No deliverables have been submitted for this project yet.
-      </div>
-    </section>
-  </div>
+		<SubmitDeliverableDialog
+			v-model:open="dialogOpen"
+			:project-name="project.data.project.name"
+			:tasks="project.data.tasks"
+			:resubmit="resubmitting"
+			@submitted="reload"
+		/>
+	</section>
 </template>

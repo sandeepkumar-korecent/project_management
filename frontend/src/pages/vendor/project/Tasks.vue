@@ -1,193 +1,86 @@
-
 <script setup lang="ts">
-import { ref } from 'vue'
-import { Alert, Badge, Button, Select, call } from 'frappe-ui'
+import { Button, Dropdown, Progress, Tooltip, toast, useCall } from "frappe-ui";
+import { List, ListCell, ListHeader, ListHeaderCell, ListRow, ListRows } from "frappe-ui/list";
+import StatusBadge from "../../../components/StatusBadge.vue";
+import EmptyState from "../../../components/EmptyState.vue";
+import { formatDate, portalMethod, tableColumns, useProject, type Task } from "../../../portal";
 
-defineProps<{
-  tasks: any[]
-}>()
+const { project, reload } = useProject();
 
-const emit = defineEmits<{
-  updated: []
-}>()
+const updateStatus = useCall<unknown, { task_name: string; status: string }>({
+	url: portalMethod("vendor", "update_task_status"),
+	method: "POST",
+	immediate: false,
+	onSuccess: () => {
+		toast.success("Task status updated");
+		reload();
+	},
+	onError: (error) => toast.error(error.message),
+});
 
-const selectedStatuses = ref<Record<string, string>>({})
-const updatingTask = ref('')
-const errorMessage = ref('')
-const successMessage = ref('')
-
-const taskStatusOptions = [
-  { label: 'In Progress', value: 'In Progress' },
-  { label: 'Blocked', value: 'Blocked' },
-  { label: 'Completed', value: 'Completed' }
-]
-
-function getTaskStatusOptions(task: any) {
-  return task.status === 'Open'
-    ? [{ label: 'Open', value: 'Open', disabled: true }, ...taskStatusOptions]
-    : taskStatusOptions
-}
-
-function setTaskStatus(taskName: string, status: string | number | null | undefined) {
-  if (status === null || status === undefined) {
-    return
-  }
-
-  selectedStatuses.value[taskName] = String(status)
-  errorMessage.value = ''
-  successMessage.value = ''
-}
-
-async function updateTaskStatus(task: any) {
-  if (task.is_submitted) {
-    return
-  }
-
-  const status = selectedStatuses.value[task.name] || task.status
-
-  if (status === task.status) {
-    return
-  }
-
-  updatingTask.value = task.name
-  errorMessage.value = ''
-  successMessage.value = ''
-
-  try {
-    await call('project_management.api.vendor.update_task_status', {
-      task_name: task.name,
-      status: status
-    })
-
-    successMessage.value = 'Task status updated successfully.'
-    emit('updated')
-  } catch (error) {
-    errorMessage.value = 'Unable to update task status. Please try again.'
-  } finally {
-    updatingTask.value = ''
-  }
+function statusOptions(task: Task) {
+	return ["In Progress", "Blocked", "Completed"]
+		.filter((status) => status !== task.status)
+		.map((status) => ({
+			label: status,
+			onClick: () => updateStatus.submit({ task_name: task.name, status }).catch(() => null),
+		}));
 }
 </script>
 
 <template>
-  <div class="space-y-6">
-    <div>
-      <h1 class="text-2xl font-semibold text-ink-gray-9">
-        Project Tasks
-      </h1>
+	<section v-if="project.data" class="space-y-3">
+		<h2 class="text-lg font-semibold text-ink-gray-8">
+			My tasks
+			<span class="ml-1 text-base font-normal text-ink-gray-5">{{
+				project.data.tasks.length
+			}}</span>
+		</h2>
 
-      <p class="mt-1 text-sm text-ink-gray-5">
-        View your assigned tasks and update their status.
-      </p>
-    </div>
-
-    <section class="rounded-lg border border-outline-gray-1 bg-white p-6">
-      <div class="mb-5">
-        <h2 class="text-lg font-semibold text-ink-gray-9">
-          Your Assigned Tasks
-        </h2>
-
-        <p class="mt-1 text-sm text-ink-gray-5">
-          {{ tasks.length }} task(s) found.
-        </p>
-      </div>
-
-      <Alert
-        v-if="errorMessage"
-        class="mb-4"
-        :description="errorMessage"
-        theme="red"
-      />
-
-      <Alert
-        v-if="successMessage"
-        class="mb-4"
-        :description="successMessage"
-        theme="green"
-      />
-
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm">
-          <thead class="border-b bg-surface-gray-1 text-ink-gray-6">
-            <tr>
-              <th class="px-4 py-3 font-medium">Task</th>
-              <th class="px-4 py-3 font-medium">Assigned To</th>
-              <th class="px-4 py-3 font-medium">Status</th>
-              <th class="px-4 py-3 font-medium">Due Date</th>
-              <th class="px-4 py-3 font-medium">Progress</th>
-              <th class="px-4 py-3 font-medium">Action</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr
-              v-for="task in tasks"
-              :key="task.name"
-              class="border-b last:border-0"
-            >
-              <td class="px-4 py-4 font-medium text-ink-gray-9">
-                {{ task.task_title }}
-
-                <p
-                  v-if="task.is_submitted"
-                  class="mt-1 text-xs font-normal text-ink-gray-5"
-                >
-                  Linked to a submitted Deliverable
-                </p>
-              </td>
-
-              <td class="px-4 py-4 text-ink-gray-6">
-                {{ task.assigned_to || '-' }}
-              </td>
-
-              <td class="px-4 py-4">
-                <Select
-                  :model-value="selectedStatuses[task.name] || task.status"
-                  :options="getTaskStatusOptions(task)"
-                  :disabled="task.is_submitted || updatingTask === task.name"
-                  variant="outline"
-                  size="sm"
-                  @update:model-value="setTaskStatus(task.name, $event)"
-                />
-              </td>
-
-              <td class="px-4 py-4 text-ink-gray-6">
-                {{ task.due_date || '-' }}
-              </td>
-
-              <td class="px-4 py-4 text-ink-gray-6">
-                {{ task.progress || 0 }}%
-              </td>
-
-              <td class="px-4 py-4">
-                <Badge
-                  v-if="task.is_submitted"
-                  label="Submitted"
-                  theme="gray"
-                />
-
-                <Button
-                  v-else
-                  label="Update"
-                  variant="solid"
-                  theme="blue"
-                  size="sm"
-                  :loading="updatingTask === task.name"
-                  loading-text="Updating..."
-                  :disabled="(selectedStatuses[task.name] || task.status) === task.status"
-                  @click="updateTaskStatus(task)"
-                />
-              </td>
-            </tr>
-
-            <tr v-if="tasks.length === 0">
-              <td colspan="6" class="px-4 py-8 text-center text-ink-gray-5">
-                No tasks found for this project.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </div>
+		<EmptyState
+			v-if="!project.data.tasks.length"
+			icon="lucide-list-checks"
+			title="No tasks assigned to you"
+		/>
+		<List v-else :columns="tableColumns" :row-height="56">
+			<ListHeader>
+				<ListHeaderCell>Task</ListHeaderCell>
+				<ListHeaderCell>Status</ListHeaderCell>
+				<ListHeaderCell class="max-md:hidden">Due</ListHeaderCell>
+				<ListHeaderCell class="max-md:hidden">Progress</ListHeaderCell>
+			</ListHeader>
+			<ListRows :items="project.data.tasks" row-key="name" v-slot="{ item, value }">
+				<ListRow :value="value">
+					<ListCell>
+						<div class="min-w-0">
+							<p class="truncate text-base text-ink-gray-8">{{ item.task_title }}</p>
+							<p class="mt-1.5 text-sm tabular-nums text-ink-gray-5">
+								{{ item.name }}
+							</p>
+						</div>
+					</ListCell>
+					<ListCell>
+						<Tooltip
+							v-if="item.is_submitted"
+							text="Already part of a submitted deliverable"
+						>
+							<StatusBadge :status="item.status" />
+						</Tooltip>
+						<Dropdown v-else :options="statusOptions(item)">
+							<Button :label="item.status" icon-right="lucide-chevron-down" />
+						</Dropdown>
+					</ListCell>
+					<ListCell class="text-sm text-ink-gray-7 max-md:hidden">{{
+						formatDate(item.due_date)
+					}}</ListCell>
+					<ListCell class="gap-2 max-md:hidden">
+						<Progress :value="item.progress ?? 0" size="sm" class="flex-1" />
+						<span class="w-9 text-right text-sm tabular-nums text-ink-gray-5">
+							{{ Math.round(item.progress ?? 0) }}%
+						</span>
+					</ListCell>
+				</ListRow>
+			</ListRows>
+		</List>
+	</section>
 </template>
