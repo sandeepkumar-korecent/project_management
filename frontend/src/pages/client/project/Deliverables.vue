@@ -1,239 +1,186 @@
-
 <script setup lang="ts">
-import { ref } from 'vue'
-import { Alert, Badge, Button, Textarea, call } from 'frappe-ui'
+import { computed, ref } from "vue";
+import { Badge, Button, Dialog, ErrorMessage, Textarea, toast, useCall } from "frappe-ui";
+import { List, ListCell, ListHeader, ListHeaderCell, ListRow, ListRows } from "frappe-ui/list";
+import StatusBadge from "../../../components/StatusBadge.vue";
+import EmptyState from "../../../components/EmptyState.vue";
+import {
+	deliverableColumns,
+	formatDate,
+	formatDateTime,
+	plainText,
+	portalMethod,
+	useProject,
+	type Deliverable,
+} from "../../../portal";
 
-const props = defineProps<{
-  deliverables: any[]
-}>()
+const { project, reload } = useProject();
 
-const emit = defineEmits(['updated'])
+const activeDeliverable = ref<Deliverable | null>(null);
+const reviewOpen = ref(false);
+const feedback = ref("");
 
-const reviewing = ref('')
-const reviewMessage = ref('')
-const reviewMessageTheme = ref<'red' | 'green'>('red')
+const canReview = computed(() => activeDeliverable.value?.status === "Submitted");
 
-function getStatusTheme(status: string) {
-  if (status === 'Accepted') {
-    return 'green'
-  }
-  if (status === 'Changes Requested') {
-    return 'amber'
-  }
-  return 'blue'
+const review = useCall<unknown, { deliverable_name: string; decision: string; feedback: string }>({
+	url: portalMethod("client", "review_deliverable"),
+	method: "POST",
+	immediate: false,
+	onSuccess: () => {
+		toast.success("Review saved");
+		reload();
+	},
+});
+
+function openReview(deliverable: Deliverable) {
+	activeDeliverable.value = deliverable;
+	feedback.value = "";
+	review.reset();
+	reviewOpen.value = true;
 }
 
-async function reviewDeliverable(item: any, decision: string) {
-  reviewMessage.value = ''
-
-  if (
-    decision === 'Changes Requested' &&
-    !item.new_feedback?.trim()
-  ) {
-    reviewMessage.value = 'Please enter feedback before requesting changes.'
-    reviewMessageTheme.value = 'red'
-    return
-  }
-
-  reviewing.value = item.name
-
-  try {
-    await call(
-      'project_management.api.client.review_deliverable',
-      {
-        deliverable_name: item.name,
-        decision,
-        feedback: item.new_feedback || ''
-      }
-    )
-
-    reviewMessage.value = 'Deliverable review saved successfully.'
-    reviewMessageTheme.value = 'green'
-    emit('updated')
-  } catch (error) {
-    reviewMessage.value = 'Unable to save the review. Please try again.'
-    reviewMessageTheme.value = 'red'
-  } finally {
-    reviewing.value = ''
-  }
+async function submitReview(decision: "Accepted" | "Changes Requested") {
+	try {
+		await review.submit({
+			deliverable_name: activeDeliverable.value!.name,
+			decision,
+			feedback: feedback.value.trim(),
+		});
+		reviewOpen.value = false;
+	} catch {
+		return;
+	}
 }
 </script>
 
 <template>
-  <section class="rounded-lg border border-outline-gray-1 bg-white p-6 shadow-sm">
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <p class="text-xs font-semibold uppercase tracking-wider text-ink-gray-6">
-          Project Management
-        </p>
+	<section v-if="project.data" class="space-y-3">
+		<h2 class="text-lg font-semibold text-ink-gray-8">
+			Deliverables
+			<span class="ml-1 text-base font-normal text-ink-gray-5">{{
+				project.data.deliverables.length
+			}}</span>
+		</h2>
 
-        <h1 class="mt-2 text-2xl font-semibold text-ink-gray-9">
-          Deliverables & Review
-        </h1>
+		<EmptyState
+			v-if="!project.data.deliverables.length"
+			icon="lucide-package"
+			title="No deliverables yet"
+			description="Deliverables the vendor submits show up here for your review."
+		/>
+		<List v-else :columns="deliverableColumns('4.5rem')" :row-height="56">
+			<ListHeader>
+				<ListHeaderCell>Deliverable</ListHeaderCell>
+				<ListHeaderCell class="max-md:hidden">Status</ListHeaderCell>
+				<ListHeaderCell class="max-md:hidden">Submitted</ListHeaderCell>
+				<ListHeaderCell />
+			</ListHeader>
+			<ListRows :items="project.data.deliverables" row-key="name" v-slot="{ item, value }">
+				<ListRow :value="value">
+					<ListCell>
+						<div class="min-w-0">
+							<p class="truncate text-base text-ink-gray-8">
+								{{ item.deliverable_name }}
+							</p>
+							<div class="mt-1.5 flex min-w-0 items-center gap-2">
+								<StatusBadge class="md:hidden" :status="item.status" />
+								<p class="truncate text-sm tabular-nums text-ink-gray-5">
+									{{ item.name }}
+								</p>
+							</div>
+						</div>
+					</ListCell>
+					<ListCell class="max-md:hidden"
+						><StatusBadge :status="item.status"
+					/></ListCell>
+					<ListCell class="text-sm text-ink-gray-7 max-md:hidden">
+						{{ formatDate(item.submitted_on) }}
+					</ListCell>
+					<ListCell class="justify-end">
+						<Button
+							:label="item.status === 'Submitted' ? 'Review' : 'View'"
+							:variant="item.status === 'Submitted' ? 'solid' : 'subtle'"
+							theme="gray"
+							@click="openReview(item)"
+						/>
+					</ListCell>
+				</ListRow>
+			</ListRows>
+		</List>
 
-        <p class="mt-2 text-sm text-ink-gray-5">
-          View submitted work, check related tasks and provide your review.
-        </p>
-      </div>
+		<Dialog
+			v-model:open="reviewOpen"
+			:title="activeDeliverable?.deliverable_name"
+			size="xl"
+			:actions="
+				canReview
+					? [
+							{
+								label: 'Request changes',
+								variant: 'subtle',
+								theme: 'red',
+								disabled: !feedback.trim(),
+								onClick: () => submitReview('Changes Requested'),
+							},
+							{
+								label: 'Accept',
+								variant: 'solid',
+								theme: 'gray',
+								onClick: () => submitReview('Accepted'),
+							},
+					  ]
+					: []
+			"
+		>
+			<div v-if="activeDeliverable" class="space-y-5">
+				<div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-gray-5">
+					<StatusBadge :status="activeDeliverable.status" />
+					<span>Submitted {{ formatDateTime(activeDeliverable.submitted_on) }}</span>
+				</div>
 
-      <Badge :label="`${deliverables.length} Deliverables`" theme="blue" size="lg" />
-    </div>
+				<p
+					v-if="activeDeliverable.description"
+					class="whitespace-pre-line text-p-base text-ink-gray-7"
+				>
+					{{ plainText(activeDeliverable.description) }}
+				</p>
 
-    <Alert
-      v-if="reviewMessage"
-      class="mb-5"
-      :description="reviewMessage"
-      :theme="reviewMessageTheme"
-    />
+				<div v-if="activeDeliverable.tasks?.length" class="space-y-2">
+					<p class="text-sm text-ink-gray-6">Linked tasks</p>
+					<div class="flex flex-wrap gap-2">
+						<Badge
+							v-for="task in activeDeliverable.tasks"
+							:key="task.name"
+							:label="task.task_title"
+							theme="gray"
+							variant="outline"
+						/>
+					</div>
+				</div>
 
-    <div class="space-y-4">
-      <div
-        v-for="item in deliverables"
-        :key="item.name"
-        class="rounded-lg border border-outline-gray-1 p-5"
-      >
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 class="font-semibold text-ink-gray-9">
-              {{ item.deliverable_name }}
-            </h2>
+				<Button
+					v-if="activeDeliverable.file"
+					label="Open file"
+					icon-left="lucide-paperclip"
+					:link="activeDeliverable.file"
+				/>
 
-            <p class="mt-1 text-xs text-ink-gray-5">
-              Deliverable ID: {{ item.name }}
-            </p>
+				<div v-if="activeDeliverable.client_feedback" class="space-y-2">
+					<p class="text-sm text-ink-gray-6">Your feedback</p>
+					<p class="whitespace-pre-line text-p-base text-ink-gray-7">
+						{{ plainText(activeDeliverable.client_feedback) }}
+					</p>
+				</div>
 
-            <p class="mt-1 text-xs text-ink-gray-5">
-              Submitted: {{ item.submitted_on || '-' }}
-            </p>
-          </div>
-
-          <Badge :label="item.status" :theme="getStatusTheme(item.status)" />
-        </div>
-
-        <div
-          v-if="item.description"
-          class="mt-4"
-        >
-          <h3 class="text-sm font-semibold text-ink-gray-9">
-            Description
-          </h3>
-
-          <p class="mt-1 whitespace-pre-line text-sm text-ink-gray-6">
-            {{ item.description }}
-          </p>
-        </div>
-
-        <div class="mt-4">
-          <h3 class="mb-2 text-sm font-semibold text-ink-gray-9">
-            Related Tasks
-          </h3>
-
-          <div
-            v-if="item.tasks?.length"
-            class="space-y-2"
-          >
-            <div
-              v-for="task in item.tasks"
-              :key="task.name"
-              class="rounded-md border border-outline-gray-1 bg-surface-gray-1 px-3 py-2"
-            >
-              <p class="text-sm font-medium text-ink-gray-7">
-                {{ task.task_title }}
-              </p>
-
-              <p class="mt-0.5 text-xs text-ink-gray-5">
-                Task ID: {{ task.name }}
-              </p>
-            </div>
-          </div>
-
-          <p v-else class="text-sm text-ink-gray-5">
-            No tasks linked to this deliverable.
-          </p>
-        </div>
-
-        <div v-if="item.file" class="mt-4">
-          <a
-            :href="item.file"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-sm font-medium text-ink-blue-link hover:underline"
-          >
-            View Submitted File
-          </a>
-        </div>
-
-        <div
-          v-if="item.client_feedback"
-          class="mt-4 rounded-md border border-outline-gray-1 bg-surface-gray-1 p-3"
-        >
-          <p class="text-xs font-semibold text-ink-gray-6">
-            Client Feedback
-          </p>
-
-          <p class="mt-1 whitespace-pre-line text-sm text-ink-gray-7">
-            {{ item.client_feedback }}
-          </p>
-        </div>
-
-        <div
-          v-if="item.status === 'Submitted'"
-          class="mt-5 border-t border-outline-gray-1 pt-4"
-        >
-          <h3 class="mb-2 text-sm font-semibold text-ink-gray-9">
-            Review Deliverable
-          </h3>
-
-          <Textarea
-            v-model="item.new_feedback"
-            :rows="3"
-            placeholder="Enter feedback here. Feedback is required when requesting changes."
-            variant="outline"
-            size="md"
-            class="w-full"
-          />
-
-          <div class="mt-4 flex flex-wrap gap-3">
-            <Button
-              label="Accept Deliverable"
-              variant="solid"
-              theme="blue"
-              :loading="reviewing === item.name"
-              loading-text="Saving..."
-              @click="reviewDeliverable(item, 'Accepted')"
-            />
-
-            <Button
-              label="Request Changes"
-              variant="outline"
-              theme="gray"
-              @click="reviewDeliverable(item, 'Changes Requested')"
-              :disabled="reviewing === item.name"
-            />
-          </div>
-        </div>
-
-        <Alert
-          v-else-if="item.status === 'Accepted'"
-          class="mt-4"
-          description="Deliverable accepted."
-          theme="green"
-        />
-
-        <Alert
-          v-else-if="item.status === 'Changes Requested'"
-          class="mt-4"
-          description="Changes requested. The vendor needs to submit an updated deliverable."
-          theme="amber"
-        />
-      </div>
-
-      <div
-        v-if="deliverables.length === 0"
-        class="py-8 text-center text-sm text-ink-gray-5"
-      >
-        No deliverables submitted for this project.
-      </div>
-    </div>
-  </section>
+				<Textarea
+					v-if="canReview"
+					v-model="feedback"
+					label="Feedback"
+					description="Required when you request changes."
+					:rows="4"
+				/>
+				<ErrorMessage v-if="review.error" :message="review.error.message" />
+			</div>
+		</Dialog>
+	</section>
 </template>
