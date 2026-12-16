@@ -2,7 +2,14 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { call } from 'frappe-ui'
+import {
+  Sidebar,
+  SidebarCollapseToggle,
+  SidebarItem,
+  SidebarLabel,
+  Spinner,
+  call
+} from 'frappe-ui'
 
 const route = useRoute()
 const router = useRouter()
@@ -119,110 +126,151 @@ watch(portalType, () => {
 </script>
 
 <template>
-  <div class="flex min-h-screen w-full bg-[#F3F5F8]">
-    <aside class="sticky top-0 flex h-screen w-64 shrink-0 flex-col bg-[#14243A] text-white">
-      <div class="border-b border-[#314258] px-6 py-7">
-        <h1 class="text-xl font-semibold tracking-wide">
-          Project Portal
-        </h1>
-
-        <p class="mt-2 text-xs font-medium uppercase tracking-widest text-[#AAB8CA]">
-          {{ portalTitle }}
-        </p>
+  <div class="flex min-h-screen w-full bg-surface-gray-1">
+    <Sidebar
+      aria-label="Project portal navigation"
+      width="16rem"
+      collapsed-width="3rem"
+      class="sticky top-0 !h-screen shrink-0 !bg-[#14243A]"
+    >
+      <div class="border-b border-[#314258] px-5 py-5">
+        <div class="hidden sm:block">
+          <h1 class="text-xl font-semibold tracking-wide text-white">
+            Project Portal
+          </h1>
+          <p class="mt-2 text-xs font-medium uppercase tracking-widest text-[#AAB8CA]">
+            {{ portalTitle }}
+          </p>
+        </div>
+        <span class="block text-center text-lg font-semibold text-white sm:hidden">
+          P
+        </span>
       </div>
 
-      <nav class="flex-1 space-y-7 overflow-y-auto px-4 py-6">
-        <section>
-          <p class="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-[#8495AC]">
-            Main Menu
-          </p>
+      <SidebarCollapseToggle
+        class="mx-3 mt-3 !rounded-md hover:!bg-[#243B57]"
+      />
 
-          <div class="space-y-1">
-            <button
-              @click="router.push(dashboardPath)"
-              class="w-full rounded-md border-l-2 px-4 py-3 text-left text-sm font-medium transition-colors"
-              :class="!isProjectPage && !route.hash
-                ? 'border-[#DCE6F1] bg-[#243B57] text-white'
-                : 'border-transparent text-[#C2CDDA] hover:bg-[#243B57]'"
+      <div class="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+        <section>
+          <SidebarLabel divider>
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#8495AC]">
+              Main Menu
+            </span>
+          </SidebarLabel>
+
+          <SidebarItem
+            label="Dashboard"
+            :active="!isProjectPage && !route.hash"
+            class="my-1 !rounded-md"
+            :class="!isProjectPage && !route.hash
+              ? '!bg-[#243B57]'
+              : 'hover:!bg-[#243B57]'"
+            @click="router.push(dashboardPath)"
+          >
+            <template #prefix>
+              <span class="lucide-layout-dashboard size-4 text-[#C2CDDA]" />
+            </template>
+            <span
+              class="text-sm"
+              :class="!isProjectPage && !route.hash ? 'font-medium text-white' : 'text-[#C2CDDA]'"
             >
               Dashboard
-            </button>
-          </div>
+            </span>
+          </SidebarItem>
         </section>
 
         <section>
-          <p class="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-[#8495AC]">
-            My Projects
-          </p>
+          <SidebarLabel divider>
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#8495AC]">
+              My Projects
+            </span>
+          </SidebarLabel>
 
-          <p
+          <div
             v-if="loadingProjects"
-            class="px-3 py-2 text-xs text-[#AAB8CA]"
+            class="flex items-center gap-2 px-2 py-2 text-xs text-[#AAB8CA]"
           >
-            Loading projects...
-          </p>
+            <Spinner size="sm" theme="gray" />
+            <span class="max-sm:hidden">Loading projects...</span>
+          </div>
 
           <p
             v-else-if="projects.length === 0"
-            class="px-3 py-2 text-xs text-[#AAB8CA]"
+            class="px-2 py-2 text-xs text-[#AAB8CA] max-sm:hidden"
           >
             No projects assigned.
           </p>
 
-          <div v-else class="space-y-1">
-            <button
+          <div v-else>
+            <SidebarItem
               v-for="project in projects"
               :key="project.name"
-              @click="openProject(project.name)"
-              class="w-full rounded-md border-l-2 px-3 py-3 text-left text-sm transition-colors"
+              :label="project.project_name || project.name"
+              :active="isProjectActive(project.name)"
+              class="my-1 !rounded-md"
               :class="isProjectActive(project.name)
-                ? 'border-[#DCE6F1] bg-[#243B57] font-medium text-white'
-                : 'border-transparent text-[#C2CDDA] hover:bg-[#243B57]'"
+                ? '!bg-[#243B57]'
+                : 'hover:!bg-[#243B57]'"
+              @click="openProject(project.name)"
             >
-              <span class="block truncate">
+              <template #prefix>
+                <span class="lucide-folder-kanban size-4 text-[#C2CDDA]" />
+              </template>
+              <span
+                class="block truncate text-sm"
+                :class="isProjectActive(project.name) ? 'font-medium text-white' : 'text-[#C2CDDA]'"
+              >
                 {{ project.project_name || project.name }}
               </span>
-
-              <span
-                v-if="isProjectActive(project.name)"
-                class="mt-1 block text-xs text-[#AAB8CA]"
-              >
-                Selected project
-              </span>
-            </button>
+            </SidebarItem>
           </div>
         </section>
 
         <section v-if="isProjectPage">
-          <p class="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-[#8495AC]">
-            Project Sections
-          </p>
+          <SidebarLabel divider>
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#8495AC]">
+              Project Sections
+            </span>
+          </SidebarLabel>
 
-          <div class="space-y-1">
-            <button
-              v-for="section in projectSections"
-              :key="section.path"
-              @click="openSection(section.path)"
-              class="w-full rounded-md border-l-2 px-3 py-2.5 text-left text-sm transition-colors"
-              :class="isSectionActive(section.name)
-                ? 'border-[#DCE6F1] bg-[#243B57] text-white'
-                : 'border-transparent text-[#C2CDDA] hover:bg-[#243B57]'"
+          <SidebarItem
+            v-for="section in projectSections"
+            :key="section.path"
+            :label="section.label"
+            :active="isSectionActive(section.name)"
+            class="my-1 !rounded-md"
+            :class="isSectionActive(section.name)
+              ? '!bg-[#243B57]'
+              : 'hover:!bg-[#243B57]'"
+            @click="openSection(section.path)"
+          >
+            <template #prefix>
+              <span class="lucide-file-text size-4 text-[#C2CDDA]" />
+            </template>
+            <span
+              class="text-sm"
+              :class="isSectionActive(section.name) ? 'font-medium text-white' : 'text-[#C2CDDA]'"
             >
               {{ section.label }}
-            </button>
-          </div>
+            </span>
+          </SidebarItem>
         </section>
-      </nav>
-
-      <div class="border-t border-[#314258] p-4">
-        <button
-          @click="logout"
-          class="w-full rounded-md px-4 py-3 text-left text-sm font-medium text-[#C2CDDA] transition-colors hover:bg-[#243B57] hover:text-white"
-        >
-          Logout
-        </button>
       </div>
-    </aside>
+
+      <div class="border-t border-[#314258] p-3">
+        <SidebarItem
+          label="Logout"
+          class="!rounded-md hover:!bg-[#243B57]"
+          @click="logout"
+        >
+          <template #prefix>
+            <span class="lucide-log-out size-4 text-[#C2CDDA]" />
+          </template>
+          <span class="text-sm font-medium text-[#C2CDDA]">Logout</span>
+        </SidebarItem>
+      </div>
+    </Sidebar>
 
     <main class="min-w-0 flex-1 p-5 md:p-8">
       <slot />

@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { call } from 'frappe-ui'
+import { Alert, Button, FormControl, call } from 'frappe-ui'
 
 const router = useRouter()
 
@@ -37,62 +37,55 @@ async function login() {
 </script>
 
 <template>
-  <div class="flex min-h-screen items-center justify-center bg-slate-100 px-4">
+  <div class="flex min-h-screen items-center justify-center bg-surface-gray-2 px-4">
 
     <div class="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
 
       <div class="mb-8 text-center">
-        <h1 class="text-3xl font-bold text-slate-800">
+        <h1 class="text-3xl font-bold text-ink-gray-8">
           Project Portal
         </h1>
 
-        <p class="mt-2 text-sm text-slate-500">
+        <p class="mt-2 text-sm text-ink-gray-5">
           Login to access your project information
         </p>
       </div>
 
       <form @submit.prevent="login" class="space-y-5">
 
-        <div>
-          <label class="mb-2 block text-sm font-medium text-slate-700">
-            Username or Email
-          </label>
-
-          <input
+        <FormControl
             v-model="username"
+            label="Username or Email"
             type="text"
             placeholder="Enter username or email"
-            class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-          />
-        </div>
+            variant="outline"
+            size="lg"
+        />
 
-        <div>
-          <label class="mb-2 block text-sm font-medium text-slate-700">
-            Password
-          </label>
-
-          <input
+        <FormControl
             v-model="password"
+            label="Password"
             type="password"
             placeholder="Enter password"
-            class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-          />
-        </div>
+            variant="outline"
+            size="lg"
+        />
 
-        <p
+        <Alert
           v-if="errorMessage"
-          class="text-sm text-red-600"
-        >
-          {{ errorMessage }}
-        </p>
+          :description="errorMessage"
+          theme="red"
+        />
 
-        <button
+        <Button
+          label="Login"
+          variant="solid"
+          theme="blue"
+          :loading="loading"
+          loading-text="Logging in..."
           type="submit"
-          :disabled="loading"
-          class="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {{ loading ? 'Logging in...' : 'Login' }}
-        </button>
+          class="w-full"
+        />
 
       </form>
 

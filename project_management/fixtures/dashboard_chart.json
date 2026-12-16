@@ -1,0 +1,57 @@
+[
+  {
+    "doctype": "Dashboard Chart",
+    "name": "Task Status Overview",
+    "chart_name": "Task Status Overview",
+    "chart_type": "Group By",
+    "document_type": "Task",
+    "filters_json": "[]",
+    "group_by_based_on": "status",
+    "group_by_type": "Count",
+    "number_of_groups": 4,
+    "is_public": 1,
+    "type": "Donut",
+    "show_values_over_chart": 0,
+    "custom_options": "{\"axisOptions\":{\"shortenYAxisNumbers\":true},\"colors\":[\"#F2B661\",\"#6FA8DC\",\"#6CC19A\",\"#E58A8A\"],\"truncateLegends\":false}"
+  },
+  {
+    "doctype": "Dashboard Chart",
+    "name": "Tasks by Project",
+    "chart_name": "Tasks by Project",
+    "chart_type": "Group By",
+    "document_type": "Task",
+    "filters_json": "[]",
+    "group_by_based_on": "project",
+    "group_by_type": "Count",
+    "is_public": 0,
+    "type": "Bar",
+    "color": "#7FA8D6",
+    "custom_options": "{\"axisOptions\":{\"shortenYAxisNumbers\":true},\"barOptions\":{\"spaceRatio\":0.5},\"colors\":[\"#7FA8D6\"],\"truncateLegends\":false}"
+  },
+  {
+    "doctype": "Dashboard Chart",
+    "name": "Project Status Overview",
+    "chart_name": "Project Status Overview",
+    "chart_type": "Group By",
+    "document_type": "Project",
+    "filters_json": "[]",
+    "group_by_based_on": "status",
+    "group_by_type": "Count",
+    "is_public": 1,
+    "type": "Donut",
+    "custom_options": "{\"axisOptions\":{\"shortenYAxisNumbers\":true},\"colors\":[\"#F2B661\",\"#6FA8DC\",\"#E58A8A\",\"#6CC19A\"],\"truncateLegends\":false}"
+  },
+  {
+    "doctype": "Dashboard Chart",
+    "name": "Deliverable Status Overview",
+    "chart_name": "Deliverable Status Overview",
+    "chart_type": "Group By",
+    "document_type": "Deliverable",
+    "filters_json": "[]",
+    "group_by_based_on": "status",
+    "group_by_type": "Count",
+    "is_public": 1,
+    "type": "Donut",
+    "custom_options": "{\"axisOptions\":{\"shortenYAxisNumbers\":true},\"colors\":[\"#A78BDA\",\"#E58A8A\",\"#5BB5B0\"],\"truncateLegends\":false}"
+  }
+]

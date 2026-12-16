@@ -1,7 +1,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { call } from 'frappe-ui'
+import { Alert, Badge, Button, Select, call } from 'frappe-ui'
 
 defineProps<{
   tasks: any[]
@@ -16,9 +16,24 @@ const updatingTask = ref('')
 const errorMessage = ref('')
 const successMessage = ref('')
 
-function setTaskStatus(taskName: string, event: Event) {
-  const target = event.target as HTMLSelectElement
-  selectedStatuses.value[taskName] = target.value
+const taskStatusOptions = [
+  { label: 'In Progress', value: 'In Progress' },
+  { label: 'Blocked', value: 'Blocked' },
+  { label: 'Completed', value: 'Completed' }
+]
+
+function getTaskStatusOptions(task: any) {
+  return task.status === 'Open'
+    ? [{ label: 'Open', value: 'Open', disabled: true }, ...taskStatusOptions]
+    : taskStatusOptions
+}
+
+function setTaskStatus(taskName: string, status: string | number | null | undefined) {
+  if (status === null || status === undefined) {
+    return
+  }
+
+  selectedStatuses.value[taskName] = String(status)
   errorMessage.value = ''
   successMessage.value = ''
 }
@@ -57,43 +72,43 @@ async function updateTaskStatus(task: any) {
 <template>
   <div class="space-y-6">
     <div>
-      <h1 class="text-2xl font-semibold text-[#14243A]">
+      <h1 class="text-2xl font-semibold text-ink-gray-9">
         Project Tasks
       </h1>
 
-      <p class="mt-1 text-sm text-slate-500">
+      <p class="mt-1 text-sm text-ink-gray-5">
         View your assigned tasks and update their status.
       </p>
     </div>
 
-    <section class="rounded-lg border border-slate-200 bg-white p-6">
+    <section class="rounded-lg border border-outline-gray-1 bg-white p-6">
       <div class="mb-5">
-        <h2 class="text-lg font-semibold text-[#14243A]">
+        <h2 class="text-lg font-semibold text-ink-gray-9">
           Your Assigned Tasks
         </h2>
 
-        <p class="mt-1 text-sm text-slate-500">
+        <p class="mt-1 text-sm text-ink-gray-5">
           {{ tasks.length }} task(s) found.
         </p>
       </div>
 
-      <div
+      <Alert
         v-if="errorMessage"
-        class="mb-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700"
-      >
-        {{ errorMessage }}
-      </div>
+        class="mb-4"
+        :description="errorMessage"
+        theme="red"
+      />
 
-      <div
+      <Alert
         v-if="successMessage"
-        class="mb-4 rounded-md border border-slate-200 bg-slate-50 p-3 text-sm text-[#243B57]"
-      >
-        {{ successMessage }}
-      </div>
+        class="mb-4"
+        :description="successMessage"
+        theme="green"
+      />
 
       <div class="overflow-x-auto">
         <table class="w-full text-left text-sm">
-          <thead class="border-b bg-slate-50 text-slate-600">
+          <thead class="border-b bg-surface-gray-1 text-ink-gray-6">
             <tr>
               <th class="px-4 py-3 font-medium">Task</th>
               <th class="px-4 py-3 font-medium">Assigned To</th>
@@ -110,70 +125,63 @@ async function updateTaskStatus(task: any) {
               :key="task.name"
               class="border-b last:border-0"
             >
-              <td class="px-4 py-4 font-medium text-[#14243A]">
+              <td class="px-4 py-4 font-medium text-ink-gray-9">
                 {{ task.task_title }}
 
                 <p
                   v-if="task.is_submitted"
-                  class="mt-1 text-xs font-normal text-slate-500"
+                  class="mt-1 text-xs font-normal text-ink-gray-5"
                 >
                   Linked to a submitted Deliverable
                 </p>
               </td>
 
-              <td class="px-4 py-4 text-slate-600">
+              <td class="px-4 py-4 text-ink-gray-6">
                 {{ task.assigned_to || '-' }}
               </td>
 
               <td class="px-4 py-4">
-                <select
-                  :value="selectedStatuses[task.name] || task.status"
-                  @change="setTaskStatus(task.name, $event)"
+                <Select
+                  :model-value="selectedStatuses[task.name] || task.status"
+                  :options="getTaskStatusOptions(task)"
                   :disabled="task.is_submitted || updatingTask === task.name"
-                  class="rounded-md border border-slate-300 bg-white px-2 py-2 text-sm text-slate-700 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
-                >
-                  <option
-                    v-if="task.status === 'Open'"
-                    value="Open"
-                    disabled
-                  >
-                    Open
-                  </option>
-                  <option value="In Progress">In Progress</option>
-                  <option value="Blocked">Blocked</option>
-                  <option value="Completed">Completed</option>
-                </select>
+                  variant="outline"
+                  size="sm"
+                  @update:model-value="setTaskStatus(task.name, $event)"
+                />
               </td>
 
-              <td class="px-4 py-4 text-slate-600">
+              <td class="px-4 py-4 text-ink-gray-6">
                 {{ task.due_date || '-' }}
               </td>
 
-              <td class="px-4 py-4 text-slate-600">
+              <td class="px-4 py-4 text-ink-gray-6">
                 {{ task.progress || 0 }}%
               </td>
 
               <td class="px-4 py-4">
-                <span
+                <Badge
                   v-if="task.is_submitted"
-                  class="rounded-md bg-slate-100 px-3 py-2 text-xs font-medium text-slate-600"
-                >
-                  Submitted
-                </span>
+                  label="Submitted"
+                  theme="gray"
+                />
 
-                <button
+                <Button
                   v-else
+                  label="Update"
+                  variant="solid"
+                  theme="blue"
+                  size="sm"
+                  :loading="updatingTask === task.name"
+                  loading-text="Updating..."
+                  :disabled="(selectedStatuses[task.name] || task.status) === task.status"
                   @click="updateTaskStatus(task)"
-                  :disabled="updatingTask === task.name || (selectedStatuses[task.name] || task.status) === task.status"
-                  class="rounded-md bg-[#14243A] px-3 py-2 text-xs font-medium text-white hover:bg-[#243B57] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {{ updatingTask === task.name ? 'Updating...' : 'Update' }}
-                </button>
+                />
               </td>
             </tr>
 
             <tr v-if="tasks.length === 0">
-              <td colspan="6" class="px-4 py-8 text-center text-slate-500">
+              <td colspan="6" class="px-4 py-8 text-center text-ink-gray-5">
                 No tasks found for this project.
               </td>
             </tr>

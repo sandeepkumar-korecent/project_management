@@ -327,6 +327,25 @@ def has_deliverable_permission(doc, user=None, ptype=None, debug=False):
             if is_project_vendor_member(doc.project, user):
                 return True
 
+    if "Project Client" in roles and ptype in (None, "read", "select"):
+        project_client = frappe.db.get_value(
+            "Project",
+            doc.project,
+            "client"
+        )
+
+        if project_client and frappe.db.exists(
+            "Project Client Member",
+            {
+                "parent": doc.project,
+                "parenttype": "Project",
+                "parentfield": "project_client_members",
+                "user": user,
+                "client": project_client
+            }
+        ):
+            return True
+
     return False
 
 
@@ -357,6 +376,23 @@ def get_deliverable_permission_query(user=None):
             (deliverable.submitted_by == user)
             & (deliverable.project.isin(get_vendor_projects(user)))
         )
+
+    if "Project Client" in roles:
+        project = frappe.qb.DocType("Project")
+        member = frappe.qb.DocType("Project Client Member")
+        client_projects = (
+            frappe.qb.from_(project)
+            .inner_join(member)
+            .on(member.parent == project.name)
+            .select(project.name)
+            .where(
+                (member.user == user)
+                & (member.parenttype == "Project")
+                & (member.parentfield == "project_client_members")
+                & (member.client == project.client)
+            )
+        )
+        conditions.append(deliverable.project.isin(client_projects))
 
     return combine_conditions(
         conditions,

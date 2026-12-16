@@ -1,7 +1,14 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { call, FileUploader } from 'frappe-ui'
+import {
+  Alert,
+  Button,
+  Checkbox,
+  FileUploader,
+  FormControl,
+  call
+} from 'frappe-ui'
 
 const props = defineProps<{
   project: any
@@ -37,6 +44,17 @@ function onFileUploaded(file: any) {
   fileName.value = file.file_name
   errorMessage.value = ''
   successMessage.value = ''
+}
+
+function toggleTaskSelection(taskName: string, selected: boolean | 1 | 0 | undefined) {
+  if (selected) {
+    if (!selectedTasks.value.includes(taskName)) {
+      selectedTasks.value.push(taskName)
+    }
+    return
+  }
+
+  selectedTasks.value = selectedTasks.value.filter(name => name !== taskName)
 }
 
 async function submitDeliverable() {
@@ -108,11 +126,11 @@ async function submitDeliverable() {
 <template>
   <div class="space-y-6">
     <div>
-      <h1 class="text-2xl font-semibold text-[#14243A]">
+      <h1 class="text-2xl font-semibold text-ink-gray-9">
         {{ isResubmission ? 'Resubmit Deliverable' : 'Submit Deliverable' }}
       </h1>
 
-      <p class="mt-1 text-sm text-slate-500">
+      <p class="mt-1 text-sm text-ink-gray-5">
         {{ isResubmission
           ? 'Upload the corrected work for ' + project.project_name + '.'
           : 'Upload your completed work for ' + project.project_name + '.'
@@ -120,25 +138,25 @@ async function submitDeliverable() {
       </p>
     </div>
 
-    <section class="rounded-lg border border-slate-200 bg-white p-6">
+    <section class="rounded-lg border border-outline-gray-1 bg-white p-6">
       <div class="max-w-2xl space-y-5">
         <template v-if="isResubmission">
           <div>
-            <label class="mb-2 block text-sm font-medium text-slate-700">
+            <label class="mb-2 block text-sm font-medium text-ink-gray-7">
               Deliverable Name
             </label>
 
-            <p class="rounded-md border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700">
+            <p class="rounded-md border border-outline-gray-1 bg-surface-gray-1 px-3 py-2.5 text-sm text-ink-gray-7">
               {{ deliverable.deliverable_name }}
             </p>
           </div>
 
           <div v-if="deliverable.client_feedback">
-            <label class="mb-2 block text-sm font-medium text-slate-700">
+            <label class="mb-2 block text-sm font-medium text-ink-gray-7">
               Client Feedback
             </label>
 
-            <p class="whitespace-pre-line rounded-md border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+            <p class="whitespace-pre-line rounded-md border border-outline-gray-1 bg-surface-gray-1 p-3 text-sm text-ink-gray-7">
               {{ deliverable.client_feedback }}
             </p>
           </div>
@@ -146,66 +164,58 @@ async function submitDeliverable() {
 
         <template v-else>
           <div>
-            <label class="mb-2 block text-sm font-medium text-slate-700">
-              Deliverable Name
-            </label>
-
-            <input
+            <FormControl
               v-model="deliverableName"
+              label="Deliverable Name"
               type="text"
               placeholder="Enter deliverable name"
-              class="w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-[#243B57]"
+              variant="outline"
+              size="md"
             />
           </div>
 
           <div>
-            <label class="mb-2 block text-sm font-medium text-slate-700">
-              Description
-            </label>
-
-            <textarea
+            <FormControl
               v-model="description"
+              label="Description"
+              type="textarea"
               rows="4"
               placeholder="Describe your deliverable"
-              class="w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-[#243B57]"
-            ></textarea>
+              variant="outline"
+              size="md"
+            />
           </div>
 
           <div>
-            <label class="mb-3 block text-sm font-medium text-slate-700">
+            <label class="mb-3 block text-sm font-medium text-ink-gray-7">
               Select Completed Tasks
             </label>
 
             <div
               v-if="completedTasks.length"
-              class="space-y-3 rounded-md border border-slate-200 p-4"
+              class="space-y-3 rounded-md border border-outline-gray-1 p-4"
             >
-              <label
+              <Checkbox
                 v-for="task in completedTasks"
                 :key="task.name"
-                class="flex cursor-pointer items-center gap-3 text-sm text-slate-700"
-              >
-                <input
-                  v-model="selectedTasks"
-                  type="checkbox"
-                  :value="task.name"
-                  class="h-4 w-4 rounded border-slate-300 text-[#243B57] focus:ring-[#243B57]"
-                />
-
-                <span>{{ task.task_title }}</span>
-              </label>
+                :label="task.task_title"
+                :model-value="selectedTasks.includes(task.name)"
+                size="md"
+                padded
+                @update:model-value="toggleTaskSelection(task.name, $event)"
+              />
             </div>
 
             <p
               v-else
-              class="rounded-md border border-slate-200 bg-slate-50 p-3 text-sm text-slate-500"
+              class="rounded-md border border-outline-gray-1 bg-surface-gray-1 p-3 text-sm text-ink-gray-5"
             >
               No completed tasks are available for submission.
             </p>
 
             <p
               v-if="selectedTasks.length"
-              class="mt-2 text-xs text-slate-500"
+              class="mt-2 text-xs text-ink-gray-5"
             >
               {{ selectedTasks.length }} task(s) selected
             </p>
@@ -213,72 +223,73 @@ async function submitDeliverable() {
         </template>
 
         <div>
-          <label class="mb-2 block text-sm font-medium text-slate-700">
+          <p class="mb-2 text-sm font-medium text-ink-gray-7">
             {{ isResubmission ? 'Upload Corrected File' : 'Upload File' }}
-          </label>
+          </p>
 
           <FileUploader
             :file-types="['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.zip', 'image/*']"
             @success="onFileUploaded"
           >
             <template #default="{ uploading, progress, error, openFileSelector }">
-              <button
-                type="button"
+              <Button
+                :label="uploading ? `Uploading ${progress}%` : 'Choose File'"
+                :loading="uploading"
+                loading-text="Uploading..."
                 @click="openFileSelector"
-                :disabled="uploading"
-                class="rounded-md border border-[#243B57] px-4 py-2.5 text-sm font-medium text-[#243B57] hover:bg-[#F3F5F8] disabled:opacity-50"
-              >
-                {{ uploading ? `Uploading ${progress}%` : 'Choose File' }}
-              </button>
+                variant="outline"
+                theme="gray"
+              />
 
-              <p v-if="error" class="mt-2 text-sm text-red-600">
-                {{ error }}
-              </p>
+              <Alert
+                v-if="error"
+                class="mt-2"
+                :description="error"
+                theme="red"
+              />
             </template>
           </FileUploader>
 
-          <p v-if="fileName" class="mt-2 text-sm text-slate-600">
+          <p v-if="fileName" class="mt-2 text-sm text-ink-gray-6">
             Selected file: {{ fileName }}
           </p>
         </div>
 
-        <div
+        <Alert
           v-if="errorMessage"
-          class="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700"
-        >
-          {{ errorMessage }}
-        </div>
+          :description="errorMessage"
+          theme="red"
+        />
 
-        <div
+        <Alert
           v-if="successMessage"
-          class="rounded-md border border-slate-200 bg-slate-50 p-3 text-sm text-[#243B57]"
-        >
-          {{ successMessage }}
-        </div>
+          :description="successMessage"
+          theme="green"
+        />
 
         <div class="flex flex-wrap gap-3">
-          <button
-            @click="submitDeliverable"
-            :disabled="submitting || (!isResubmission && completedTasks.length === 0)"
-            class="rounded-md bg-[#14243A] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#243B57] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {{ submitting
+          <Button
+            :label="submitting
               ? 'Submitting...'
               : isResubmission
                 ? 'Resubmit Deliverable'
-                : 'Submit Deliverable'
-            }}
-          </button>
+                : 'Submit Deliverable'"
+            :loading="submitting"
+            loading-text="Submitting..."
+            :disabled="!isResubmission && completedTasks.length === 0"
+            variant="solid"
+            theme="blue"
+            @click="submitDeliverable"
+          />
 
-          <button
+          <Button
             v-if="isResubmission"
-            type="button"
+            label="Cancel"
             @click="emit('back')"
             :disabled="submitting"
-            class="rounded-md border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-          >
-            Cancel
-          </button>
+            variant="outline"
+            theme="gray"
+          />
         </div>
       </div>
     </section>

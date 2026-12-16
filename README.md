@@ -163,7 +163,7 @@ The client and vendor portals are a Vue 3 app served at `/portal`. Internal user
 | Project Progress Report | Progress across projects |
 | Project Management Report | Combined project summary |
 | Charts | Task Status, Project-Wise Tasks, plus Projects, Tasks and Deliverables by Status |
-| Number cards | Total Projects, Total Tasks, Completed Tasks, Pending Tasks |
+| Stat cards | Total Projects, Total Tasks, Completed Tasks and Pending Tasks using Frappe's native Number Card widget |
 
 ## User Roles
 

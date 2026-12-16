@@ -1,7 +1,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { call } from 'frappe-ui'
+import { Alert, Badge, Button, FormControl, call } from 'frappe-ui'
 
 const props = defineProps<{
   project: any
@@ -62,99 +62,95 @@ async function inviteMember() {
   <div class="space-y-6">
 
     <section>
-      <p class="text-xs font-semibold uppercase tracking-wider text-[#52647B]">
+      <p class="text-xs font-semibold uppercase tracking-wider text-ink-gray-6">
         Project Management
       </p>
 
-      <h1 class="mt-2 text-2xl font-semibold text-[#14243A]">
+      <h1 class="mt-2 text-2xl font-semibold text-ink-gray-9">
         Client Team Members
       </h1>
 
-      <p class="mt-2 text-sm text-slate-500">
+      <p class="mt-2 text-sm text-ink-gray-5">
         Manage the people who can access and monitor this project.
       </p>
     </section>
 
-    <section class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+    <section class="rounded-lg border border-outline-gray-1 bg-white p-6 shadow-sm">
 
-      <h2 class="text-lg font-semibold text-[#14243A]">
+      <h2 class="text-lg font-semibold text-ink-gray-9">
         Invite New Member
       </h2>
 
-      <p class="mt-1 text-sm text-slate-500">
+      <p class="mt-1 text-sm text-ink-gray-5">
         Enter the details of the colleague you want to invite.
       </p>
 
       <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
 
         <div>
-          <label class="mb-2 block text-sm font-medium text-slate-700">
-            Full Name
-          </label>
-
-          <input
+          <FormControl
             v-model="fullName"
+            label="Full Name"
             type="text"
             placeholder="Enter full name"
-            class="w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#243B57] focus:ring-1 focus:ring-[#243B57]"
+            variant="outline"
+            size="md"
           />
         </div>
 
         <div>
-          <label class="mb-2 block text-sm font-medium text-slate-700">
-            Email Address
-          </label>
-
-          <input
+          <FormControl
             v-model="email"
+            label="Email Address"
             type="email"
             placeholder="Enter email address"
-            class="w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#243B57] focus:ring-1 focus:ring-[#243B57]"
+            variant="outline"
+            size="md"
           />
         </div>
 
       </div>
 
-      <button
+      <Button
+        label="Invite Member"
+        variant="solid"
+        theme="blue"
+        :loading="inviting"
+        loading-text="Inviting..."
         @click="inviteMember"
-        :disabled="inviting"
-        class="mt-5 rounded-md bg-[#14243A] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#243B57] disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {{ inviting ? 'Inviting...' : 'Invite Member' }}
-      </button>
+        class="mt-5"
+      />
 
-      <div
+      <Alert
         v-if="inviteMessage"
-        class="mt-4 rounded-md border border-slate-200 bg-[#F3F5F8] p-3 text-sm text-[#243B57]"
-      >
-        {{ inviteMessage }}
-      </div>
+        class="mt-4"
+        :description="inviteMessage"
+        theme="green"
+      />
 
-      <div
+      <Alert
         v-if="inviteErrorMessage"
-        class="mt-4 rounded-md border border-slate-200 bg-[#F3F5F8] p-3 text-sm text-red-700"
-      >
-        {{ inviteErrorMessage }}
-      </div>
+        class="mt-4"
+        :description="inviteErrorMessage"
+        theme="red"
+      />
 
     </section>
 
-    <section class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+    <section class="rounded-lg border border-outline-gray-1 bg-white p-6 shadow-sm">
 
       <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg font-semibold text-[#14243A]">
+          <h2 class="text-lg font-semibold text-ink-gray-9">
             Existing Members
           </h2>
 
-          <p class="mt-1 text-sm text-slate-500">
+          <p class="mt-1 text-sm text-ink-gray-5">
             Members who currently have access to this project.
           </p>
         </div>
 
-        <span class="rounded-md bg-[#DCE6F1] px-3 py-1.5 text-sm font-medium text-[#243B57]">
-          {{ members.length }} Members
-        </span>
+        <Badge :label="`${members.length} Members`" theme="blue" size="lg" />
       </div>
 
       <div class="space-y-3">
@@ -162,26 +158,24 @@ async function inviteMember() {
         <div
           v-for="member in members"
           :key="member.user"
-          class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-slate-200 p-4"
+          class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-outline-gray-1 p-4"
         >
           <div>
-            <p class="font-medium text-[#14243A]">
+            <p class="font-medium text-ink-gray-9">
               {{ member.full_name || member.user }}
             </p>
 
-            <p class="mt-1 text-sm text-slate-500">
+            <p class="mt-1 text-sm text-ink-gray-5">
               {{ member.user }}
             </p>
           </div>
 
-          <span class="rounded-md bg-[#DCE6F1] px-3 py-1 text-xs font-medium text-[#243B57]">
-            Project Member
-          </span>
+          <Badge label="Project Member" theme="blue" />
         </div>
 
         <div
           v-if="members.length === 0"
-          class="py-8 text-center text-sm text-slate-500"
+          class="py-8 text-center text-sm text-ink-gray-5"
         >
           No additional client members have been added yet.
         </div>

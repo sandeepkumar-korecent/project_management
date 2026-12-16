@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { call } from 'frappe-ui'
+import { Button, Spinner, call } from 'frappe-ui'
 
 const router = useRouter()
 
@@ -38,18 +38,25 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="flex min-h-screen items-center justify-center bg-slate-50">
+  <div class="flex min-h-screen items-center justify-center bg-surface-gray-1">
     <div class="rounded-xl bg-white p-8 text-center shadow-sm">
-      <p class="text-lg text-slate-700">
+      <Spinner
+        v-if="message === 'Checking your login...'"
+        size="lg"
+        theme="gray"
+        class="mx-auto mb-4"
+      />
+      <p class="text-lg text-ink-gray-7">
         {{ message }}
       </p>
 
-      <RouterLink
-        to="/login"
-        class="mt-4 inline-block text-blue-600 hover:underline"
-      >
-        Go to Login
-      </RouterLink>
+      <Button
+        label="Go to Login"
+        route="/login"
+        variant="ghost"
+        theme="blue"
+        class="mt-4"
+      />
     </div>
   </div>
 </template>
