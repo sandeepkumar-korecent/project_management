@@ -362,3 +362,5 @@ doc_events = {
         "on_trash": "project_management.raven_integration.delete_project_raven_workspace"
     }
 }
+
+app_include_js = "/assets/project_management/js/status_colors.js"

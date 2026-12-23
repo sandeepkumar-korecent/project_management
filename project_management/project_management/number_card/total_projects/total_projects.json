@@ -1,7 +1,7 @@
 {
  "aggregate_function_based_on": "",
  "background_color": "",
- "color": "#A78BDA",
+ "color": "",
  "creation": "2026-11-25 10:04:46.992769",
  "currency": "",
  "docstatus": 0,
@@ -14,7 +14,7 @@
  "is_public": 1,
  "is_standard": 1,
  "label": "Total Projects",
- "modified": "2026-12-10 10:07:36.529073",
+ "modified": "2026-12-23 10:27:29.526811",
  "modified_by": "Administrator",
  "module": "Project Management",
  "name": "Total Projects",

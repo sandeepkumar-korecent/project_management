@@ -17,7 +17,7 @@
    "label": "Deliverable Status"
   }
  ],
- "content": "[{\"data\": {\"col\": 12, \"text\": \"\\u003cspan class=\\\"h4\\\"\\u003eProject Overview\\u003c/span\\u003e\"}, \"id\": \"pm-title\", \"type\": \"header\"}, {\"data\": {\"col\": 3, \"number_card_name\": \"Total Projects\"}, \"id\": \"pm-total-projects\", \"type\": \"number_card\"}, {\"data\": {\"col\": 3, \"number_card_name\": \"Total Tasks\"}, \"id\": \"pm-total-tasks\", \"type\": \"number_card\"}, {\"data\": {\"col\": 3, \"number_card_name\": \"Pending Tasks\"}, \"id\": \"pm-pending\", \"type\": \"number_card\"}, {\"data\": {\"col\": 3, \"number_card_name\": \"Completed Tasks\"}, \"id\": \"pm-completed\", \"type\": \"number_card\"}, {\"data\": {\"chart_name\": \"Task Status\", \"col\": 6}, \"id\": \"pm-task-status\", \"type\": \"chart\"}, {\"data\": {\"chart_name\": \"Project-Wise Tasks\", \"col\": 6}, \"id\": \"pm-project-tasks\", \"type\": \"chart\"}, {\"data\": {\"chart_name\": \"Project Status\", \"col\": 6}, \"id\": \"pm-project-status\", \"type\": \"chart\"}, {\"data\": {\"chart_name\": \"Deliverable Status\", \"col\": 6}, \"id\": \"pm-deliverable-status\", \"type\": \"chart\"}]",
+ "content": "[{\"id\": \"pm-title\", \"type\": \"header\", \"data\": {\"col\": 12, \"text\": \"<span class=\\\"h5\\\"><b>Overview</b></span>\"}}, {\"data\": {\"col\": 3, \"number_card_name\": \"Total Projects\"}, \"id\": \"pm-total-projects\", \"type\": \"number_card\"}, {\"data\": {\"col\": 3, \"number_card_name\": \"Total Tasks\"}, \"id\": \"pm-total-tasks\", \"type\": \"number_card\"}, {\"data\": {\"col\": 3, \"number_card_name\": \"Pending Tasks\"}, \"id\": \"pm-pending\", \"type\": \"number_card\"}, {\"data\": {\"col\": 3, \"number_card_name\": \"Completed Tasks\"}, \"id\": \"pm-completed\", \"type\": \"number_card\"}, {\"id\": \"pm-status\", \"type\": \"header\", \"data\": {\"col\": 12, \"text\": \"<span class=\\\"h5\\\"><b>Breakdown</b></span>\"}}, {\"data\": {\"chart_name\": \"Task Status\", \"col\": 12}, \"id\": \"pm-task-status\", \"type\": \"chart\"}, {\"data\": {\"chart_name\": \"Project-Wise Tasks\", \"col\": 12}, \"id\": \"pm-project-tasks\", \"type\": \"chart\"}, {\"data\": {\"chart_name\": \"Project Status\", \"col\": 12}, \"id\": \"pm-project-status\", \"type\": \"chart\"}, {\"data\": {\"chart_name\": \"Deliverable Status\", \"col\": 12}, \"id\": \"pm-deliverable-status\", \"type\": \"chart\"}, {\"id\": \"pm-activity\", \"type\": \"header\", \"data\": {\"col\": 12, \"text\": \"<span class=\\\"h5\\\"><b>Recent activity</b></span>\"}}, {\"id\": \"pm-list-task\", \"type\": \"quick_list\", \"data\": {\"quick_list_name\": \"Recent Tasks\", \"col\": 6}}, {\"id\": \"pm-list-deliverable\", \"type\": \"quick_list\", \"data\": {\"quick_list_name\": \"Recent Deliverables\", \"col\": 6}}]",
  "creation": "2026-11-24 11:12:08.512089",
  "custom_blocks": [],
  "docstatus": 0,
@@ -31,7 +31,7 @@
  "label": "Project Management",
  "link_type": "DocType",
  "links": [],
- "modified": "2026-12-10 10:31:52.402307",
+ "modified": "2026-12-23 13:00:02",
  "modified_by": "Administrator",
  "module": "Project Management",
  "name": "Project Management",
@@ -56,7 +56,16 @@
  "owner": "Administrator",
  "parent_page": "",
  "public": 1,
- "quick_lists": [],
+ "quick_lists": [
+  {
+   "document_type": "Task",
+   "label": "Recent Tasks"
+  },
+  {
+   "document_type": "Deliverable",
+   "label": "Recent Deliverables"
+  }
+ ],
  "roles": [
   {
    "role": "System Manager"

@@ -1,5 +1,7 @@
 <script setup lang="ts">
-defineProps<{ stats: { label: string; value: number; icon?: string }[] }>();
+import { Progress } from "frappe-ui";
+
+defineProps<{ stats: { label: string; value: number; icon?: string; percent?: number }[] }>();
 </script>
 
 <template>
@@ -14,6 +16,12 @@ defineProps<{ stats: { label: string; value: number; icon?: string }[] }>();
 				<p class="text-2xl font-semibold tabular-nums text-ink-gray-9">
 					{{ stat.value }}
 				</p>
+				<Progress
+					v-if="stat.percent !== undefined"
+					:value="stat.percent"
+					size="md"
+					class="[&_[role=progressbar]>div]:!bg-[var(--chart-categorical-3)]"
+				/>
 			</div>
 			<span
 				v-if="stat.icon"
