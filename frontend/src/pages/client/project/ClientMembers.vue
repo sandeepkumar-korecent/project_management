@@ -2,6 +2,7 @@
 import { reactive, ref } from "vue";
 import { Avatar, Button, Dialog, ErrorMessage, FormControl, toast, useCall } from "frappe-ui";
 import { List, ListCell, ListRow, ListRows } from "frappe-ui/list";
+import EmptyState from "../../../components/EmptyState.vue";
 import { portalMethod, useProject } from "../../../portal";
 
 const { project, reload } = useProject();
@@ -53,7 +54,13 @@ async function inviteMember({ close }: { close: () => void }) {
 			/>
 		</div>
 
-		<List :row-height="56">
+		<EmptyState
+			v-if="!project.data.members?.length"
+			icon="lucide-users"
+			title="No members yet"
+			description="Invite a client member to collaborate on this project."
+		/>
+		<List v-else :row-height="56">
 			<ListRows :items="project.data.members ?? []" row-key="user" v-slot="{ item, value }">
 				<ListRow :value="value">
 					<ListCell><Avatar :label="item.full_name || item.user" size="lg" /></ListCell>
@@ -74,7 +81,13 @@ async function inviteMember({ close }: { close: () => void }) {
 			v-model:open="inviteOpen"
 			title="Invite member"
 			:actions="[
-				{ label: 'Send invite', variant: 'solid', theme: 'gray', onClick: inviteMember },
+				{
+					label: 'Send invite',
+					variant: 'solid',
+					theme: 'gray',
+					disabled: !form.full_name.trim() || !form.email.trim(),
+					onClick: inviteMember,
+				},
 			]"
 		>
 			<div class="space-y-4">

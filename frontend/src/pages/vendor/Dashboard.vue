@@ -36,14 +36,35 @@ const projectNames = computed(() =>
 		<ErrorMessage v-if="dashboard.error" :message="dashboard.error.message" />
 		<LoadingText v-else-if="!dashboard.data" />
 		<template v-else>
+			<section class="space-y-1">
+				<p class="text-sm font-medium text-ink-gray-5">PROJECT MANAGEMENT</p>
+				<h1 class="text-xl font-semibold text-ink-gray-9">Your work at a glance</h1>
+				<p class="text-sm text-ink-gray-6">
+					Keep up with assigned tasks, project progress, and submitted deliverables.
+				</p>
+			</section>
+
 			<StatStrip
 				:stats="[
-					{ label: 'Projects', value: dashboard.data.summary?.total_projects ?? 0 },
-					{ label: 'My tasks', value: dashboard.data.summary?.total_tasks ?? 0 },
-					{ label: 'Completed', value: dashboard.data.summary?.completed_tasks ?? 0 },
+					{
+						label: 'Projects',
+						value: dashboard.data.summary?.total_projects ?? 0,
+						icon: 'lucide-folder-kanban',
+					},
+					{
+						label: 'My tasks',
+						value: dashboard.data.summary?.total_tasks ?? 0,
+						icon: 'lucide-list-checks',
+					},
+					{
+						label: 'Completed',
+						value: dashboard.data.summary?.completed_tasks ?? 0,
+						icon: 'lucide-circle-check',
+					},
 					{
 						label: 'Deliverables',
 						value: dashboard.data.summary?.total_deliverables ?? 0,
+						icon: 'lucide-package',
 					},
 				]"
 			/>

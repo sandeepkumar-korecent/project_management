@@ -8,6 +8,7 @@ import {
 	LoadingText,
 	Progress,
 	Textarea,
+	toast,
 	useCall,
 } from "frappe-ui";
 import { List, ListCell, ListHeader, ListHeaderCell, ListRow, ListRows } from "frappe-ui/list";
@@ -51,6 +52,7 @@ const addComment = useCall<
 	immediate: false,
 	onSuccess: () => {
 		newComment.value = "";
+		toast.success("Comment posted");
 		comments.reload();
 	},
 });
@@ -144,11 +146,11 @@ async function postComment() {
 					>
 						<Avatar :label="comment.full_name || comment.comment_by" size="md" />
 						<div class="min-w-0 flex-1">
-							<div class="flex items-baseline justify-between gap-3">
+							<div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
 								<p class="truncate text-base font-medium text-ink-gray-8">
 									{{ comment.full_name || comment.comment_by }}
 								</p>
-								<p class="shrink-0 text-sm text-ink-gray-5">
+								<p class="text-sm text-ink-gray-5 max-md:ml-auto">
 									{{ formatDateTime(comment.creation) }}
 								</p>
 							</div>

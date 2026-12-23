@@ -26,12 +26,36 @@ const dashboard = useDashboard();
 		<ErrorMessage v-if="dashboard.error" :message="dashboard.error.message" />
 		<LoadingText v-else-if="!dashboard.data" />
 		<template v-else>
+			<section class="space-y-1">
+				<p class="text-sm font-medium text-ink-gray-5">PROJECT MANAGEMENT</p>
+				<h1 class="text-xl font-semibold text-ink-gray-9">Your project overview</h1>
+				<p class="text-sm text-ink-gray-6">
+					Track your projects, tasks, and upcoming work in one place.
+				</p>
+			</section>
+
 			<StatStrip
 				:stats="[
-					{ label: 'Projects', value: dashboard.data.total_projects ?? 0 },
-					{ label: 'Total tasks', value: dashboard.data.total_tasks ?? 0 },
-					{ label: 'Completed', value: dashboard.data.completed_tasks ?? 0 },
-					{ label: 'Pending', value: dashboard.data.pending_tasks ?? 0 },
+					{
+						label: 'Projects',
+						value: dashboard.data.total_projects ?? 0,
+						icon: 'lucide-folder-kanban',
+					},
+					{
+						label: 'Total tasks',
+						value: dashboard.data.total_tasks ?? 0,
+						icon: 'lucide-list-checks',
+					},
+					{
+						label: 'Completed',
+						value: dashboard.data.completed_tasks ?? 0,
+						icon: 'lucide-circle-check',
+					},
+					{
+						label: 'Pending',
+						value: dashboard.data.pending_tasks ?? 0,
+						icon: 'lucide-clock-3',
+					},
 				]"
 			/>
 			<section class="space-y-3">

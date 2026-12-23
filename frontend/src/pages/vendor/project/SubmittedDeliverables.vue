@@ -13,7 +13,6 @@ import {
 	useProject,
 	type Deliverable,
 } from "../../../portal";
-
 const route = useRoute();
 const router = useRouter();
 const { project, reload } = useProject();
@@ -40,7 +39,7 @@ watch(
 
 <template>
 	<section v-if="project.data" class="space-y-3">
-		<div class="flex items-center justify-between gap-4">
+		<div class="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
 			<h2 class="whitespace-nowrap text-lg font-semibold text-ink-gray-8">
 				My deliverables
 				<span class="ml-1 text-base font-normal text-ink-gray-5">{{
@@ -48,6 +47,7 @@ watch(
 				}}</span>
 			</h2>
 			<Button
+				class="w-full sm:w-auto"
 				label="Submit deliverable"
 				icon-left="lucide-upload"
 				variant="solid"

@@ -17,7 +17,7 @@
    "label": "Deliverable Status"
   }
  ],
- "content": "[{\"data\": {\"col\": 12, \"text\": \"\\u003cspan class=\\\"h4\\\"\\u003eProject Overview\\u003c/span\\u003e\"}, \"id\": \"pm-title\", \"type\": \"header\"}, {\"data\": {\"col\": 3, \"number_card_name\": \"Pending Tasks\"}, \"id\": \"pm-pending\", \"type\": \"number_card\"}, {\"data\": {\"col\": 3, \"number_card_name\": \"Completed Tasks\"}, \"id\": \"pm-completed\", \"type\": \"number_card\"}, {\"data\": {\"col\": 3, \"number_card_name\": \"Total Tasks\"}, \"id\": \"pm-total-tasks\", \"type\": \"number_card\"}, {\"data\": {\"col\": 3, \"number_card_name\": \"Total Projects\"}, \"id\": \"pm-total-projects\", \"type\": \"number_card\"}, {\"data\": {\"chart_name\": \"Task Status\", \"col\": 6}, \"id\": \"pm-task-status\", \"type\": \"chart\"}, {\"data\": {\"chart_name\": \"Project-Wise Tasks\", \"col\": 6}, \"id\": \"pm-project-tasks\", \"type\": \"chart\"}, {\"data\": {\"chart_name\": \"Project Status\", \"col\": 6}, \"id\": \"pm-project-status\", \"type\": \"chart\"}, {\"data\": {\"chart_name\": \"Deliverable Status\", \"col\": 6}, \"id\": \"pm-deliverable-status\", \"type\": \"chart\"}]",
+ "content": "[{\"data\": {\"col\": 12, \"text\": \"\\u003cspan class=\\\"h4\\\"\\u003eProject Overview\\u003c/span\\u003e\"}, \"id\": \"pm-title\", \"type\": \"header\"}, {\"data\": {\"col\": 3, \"number_card_name\": \"Total Projects\"}, \"id\": \"pm-total-projects\", \"type\": \"number_card\"}, {\"data\": {\"col\": 3, \"number_card_name\": \"Total Tasks\"}, \"id\": \"pm-total-tasks\", \"type\": \"number_card\"}, {\"data\": {\"col\": 3, \"number_card_name\": \"Pending Tasks\"}, \"id\": \"pm-pending\", \"type\": \"number_card\"}, {\"data\": {\"col\": 3, \"number_card_name\": \"Completed Tasks\"}, \"id\": \"pm-completed\", \"type\": \"number_card\"}, {\"data\": {\"chart_name\": \"Task Status\", \"col\": 6}, \"id\": \"pm-task-status\", \"type\": \"chart\"}, {\"data\": {\"chart_name\": \"Project-Wise Tasks\", \"col\": 6}, \"id\": \"pm-project-tasks\", \"type\": \"chart\"}, {\"data\": {\"chart_name\": \"Project Status\", \"col\": 6}, \"id\": \"pm-project-status\", \"type\": \"chart\"}, {\"data\": {\"chart_name\": \"Deliverable Status\", \"col\": 6}, \"id\": \"pm-deliverable-status\", \"type\": \"chart\"}]",
  "creation": "2026-11-24 11:12:08.512089",
  "custom_blocks": [],
  "docstatus": 0,
@@ -70,6 +70,22 @@
  ],
  "sequence_id": 57.0,
  "shortcuts": [
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Tasks",
+   "link_to": "Task",
+   "stats_filter": "[]",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Deliverables",
+   "link_to": "Deliverable",
+   "stats_filter": "[]",
+   "type": "DocType"
+  },
   {
    "color": "Grey",
    "doc_view": "List",

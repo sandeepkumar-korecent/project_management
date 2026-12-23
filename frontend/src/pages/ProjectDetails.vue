@@ -49,8 +49,13 @@ const tabs = computed(() => {
 const discussionUrl = computed(() => {
 	const workspace = encodeURIComponent(`Project ${projectName.value}`);
 	const channelType = props.portal === "client" ? "discussion" : "external";
-	return `/raven/${workspace}/project-${projectName.value.toLowerCase()}-${channelType}`;
+	const channel = `project-${projectName.value.toLowerCase()}-${channelType}`;
+	return `/raven/${workspace}/${channel}`;
 });
+
+function openDiscussion() {
+	window.location.assign(discussionUrl.value);
+}
 </script>
 
 <template>
@@ -70,7 +75,7 @@ const discussionUrl = computed(() => {
 				:icon="compact ? 'lucide-messages-square' : undefined"
 				:icon-left="compact ? undefined : 'lucide-messages-square'"
 				:variant="compact ? 'ghost' : 'subtle'"
-				:link="discussionUrl"
+				@click="openDiscussion"
 			/>
 		</template>
 	</PortalHeader>
