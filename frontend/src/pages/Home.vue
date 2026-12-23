@@ -23,7 +23,7 @@ const logout = useLogout();
 </script>
 
 <template>
-	<div class="flex min-h-screen items-center justify-center bg-surface-base px-4">
+	<div class="flex min-h-dvh items-center justify-center bg-surface-base px-4">
 		<ErrorMessage v-if="session.error" :message="session.error.message" />
 		<EmptyState
 			v-else-if="session.data?.role === 'unauthorized'"

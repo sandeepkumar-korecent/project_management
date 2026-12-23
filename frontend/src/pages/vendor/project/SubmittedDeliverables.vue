@@ -10,6 +10,8 @@ import {
 	deliverableColumns,
 	formatDate,
 	plainText,
+	primaryTouchSize,
+	touchSize,
 	useProject,
 	type Deliverable,
 } from "../../../portal";
@@ -52,6 +54,7 @@ watch(
 				icon-left="lucide-upload"
 				variant="solid"
 				theme="gray"
+				:size="primaryTouchSize"
 				@click="openDialog()"
 			/>
 		</div>
@@ -95,12 +98,14 @@ watch(
 							v-if="item.file"
 							variant="ghost"
 							icon="lucide-paperclip"
+							:size="touchSize"
 							:link="item.file"
 							:aria-label="`Open file for ${item.deliverable_name}`"
 						/>
 						<Button
 							v-if="item.status === 'Changes Requested'"
 							label="Resubmit"
+							:size="touchSize"
 							@click="openDialog(item)"
 						/>
 					</ListCell>

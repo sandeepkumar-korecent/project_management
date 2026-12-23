@@ -96,7 +96,7 @@ function openDiscussion() {
 		<div class="pt-6">
 			<ErrorMessage v-if="details.error" :message="details.error.message" />
 			<LoadingText v-else-if="!details.data" />
-			<RouterView v-else />
+			<div v-else class="content-enter"><RouterView /></div>
 		</div>
 	</div>
 </template>

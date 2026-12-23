@@ -3,7 +3,7 @@ import { Button, Dropdown, Progress, Tooltip, toast, useCall } from "frappe-ui";
 import { List, ListCell, ListHeader, ListHeaderCell, ListRow, ListRows } from "frappe-ui/list";
 import StatusBadge from "../../../components/StatusBadge.vue";
 import EmptyState from "../../../components/EmptyState.vue";
-import { formatDate, portalMethod, tableColumns, useProject, type Task } from "../../../portal";
+import { formatDate, portalMethod, tableColumns, touchSize, useProject, type Task } from "../../../portal";
 
 const { project, reload } = useProject();
 
@@ -67,7 +67,7 @@ function statusOptions(task: Task) {
 							<StatusBadge :status="item.status" />
 						</Tooltip>
 						<Dropdown v-else :options="statusOptions(item)">
-							<Button :label="item.status" icon-right="lucide-chevron-down" />
+							<Button :label="item.status" icon-right="lucide-chevron-down" :size="touchSize" />
 						</Dropdown>
 					</ListCell>
 					<ListCell class="text-sm text-ink-gray-7 max-md:hidden">{{

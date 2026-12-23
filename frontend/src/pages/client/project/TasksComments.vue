@@ -18,6 +18,7 @@ import {
 	formatDate,
 	formatDateTime,
 	portalMethod,
+	primaryTouchSize,
 	tableColumns,
 	useProject,
 	type Task,
@@ -170,6 +171,7 @@ async function postComment() {
 							variant="solid"
 							theme="gray"
 							type="submit"
+							:size="primaryTouchSize"
 							:loading="addComment.loading"
 							:disabled="!newComment.trim()"
 						/>

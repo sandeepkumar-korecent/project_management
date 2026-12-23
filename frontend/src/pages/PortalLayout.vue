@@ -74,7 +74,7 @@ const menuItems = computed(() => [
 			</MobileNav>
 		</template>
 	</MobileShell>
-	<div v-else class="h-screen w-full bg-surface-base text-ink-gray-9">
+	<div v-else class="h-dvh w-full bg-surface-base text-ink-gray-9">
 		<DesktopShell>
 			<template #sidebar>
 				<Sidebar width="14rem" class="border-r" aria-label="Project portal">

@@ -6,6 +6,8 @@ import StatusBadge from "../../../components/StatusBadge.vue";
 import EmptyState from "../../../components/EmptyState.vue";
 import {
 	deliverableColumns,
+	primaryTouchSize,
+	touchSize,
 	formatDate,
 	formatDateTime,
 	plainText,
@@ -101,6 +103,7 @@ async function submitReview(decision: "Accepted" | "Changes Requested") {
 							:label="item.status === 'Submitted' ? 'Review' : 'View'"
 							:variant="item.status === 'Submitted' ? 'solid' : 'subtle'"
 							theme="gray"
+							:size="touchSize"
 							@click="openReview(item)"
 						/>
 					</ListCell>
@@ -121,12 +124,14 @@ async function submitReview(decision: "Accepted" | "Changes Requested") {
 								theme: 'red',
 								disabled: !feedback.trim(),
 								onClick: () => submitReview('Changes Requested'),
+								size: primaryTouchSize,
 							},
 							{
 								label: 'Accept',
 								variant: 'solid',
 								theme: 'gray',
 								onClick: () => submitReview('Accepted'),
+								size: primaryTouchSize,
 							},
 					  ]
 					: []

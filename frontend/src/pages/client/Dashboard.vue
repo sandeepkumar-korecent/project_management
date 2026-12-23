@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { Button, ErrorMessage, LoadingText, Progress } from "frappe-ui";
+import { Button, ErrorMessage, Progress } from "frappe-ui";
 import { BarChart, DonutChart } from "frappe-ui/charts";
 import { List, ListCell, ListHeader, ListHeaderCell, ListRow, ListRows } from "frappe-ui/list";
 import StatusBadge from "../../components/StatusBadge.vue";
 import EmptyState from "../../components/EmptyState.vue";
+import PageSkeleton from "../../components/PageSkeleton.vue";
 import PortalHeader from "../../components/PortalHeader.vue";
 import StatStrip from "../../components/StatStrip.vue";
 import ProjectsList from "../../components/ProjectsList.vue";
@@ -79,8 +80,8 @@ const tasksSubtitle = computed(() => {
 
 	<div class="mx-auto max-w-4xl space-y-8 px-3 pb-10 pt-6 sm:px-5">
 		<ErrorMessage v-if="dashboard.error" :message="dashboard.error.message" />
-		<LoadingText v-else-if="!dashboard.data" />
-		<template v-else>
+		<PageSkeleton v-else-if="!dashboard.data" />
+		<div v-else class="content-enter space-y-8">
 			<section class="space-y-1">
 				<p class="text-sm font-medium text-ink-gray-5">PROJECT MANAGEMENT</p>
 				<h1 class="text-xl font-semibold text-ink-gray-9">Your project overview</h1>
@@ -226,6 +227,6 @@ const tasksSubtitle = computed(() => {
 					</ListRows>
 				</List>
 			</section>
-		</template>
+		</div>
 	</div>
 </template>

@@ -2,7 +2,18 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+      // Apply the saved theme before first paint, so dark mode doesn't flash white.
+      // 'theme' and data-theme are what frappe-ui's useColorScheme reads and writes.
+      try {
+        var saved = localStorage.getItem('theme')
+        var dark = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light')
+      } catch (e) {}
+    </script>
     <title>Project Management</title>
     <!-- No icon yet, so the browser doesn't request /favicon.ico. Add yours here. -->
     <link rel="icon" href="data:," />

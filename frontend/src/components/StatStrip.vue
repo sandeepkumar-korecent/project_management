@@ -35,7 +35,7 @@ defineProps<{ stats: { label: string; value: number; icon?: string; percent?: nu
 
 <style scoped>
 .stat-card {
-	animation: stat-card-enter 260ms ease-out both;
+	animation: stat-card-enter 260ms var(--ease-out) both;
 }
 
 .stat-card:nth-child(2) {
@@ -64,7 +64,13 @@ defineProps<{ stats: { label: string; value: number; icon?: string; percent?: nu
 
 @media (prefers-reduced-motion: reduce) {
 	.stat-card {
-		animation: none;
+		animation-name: stat-card-fade;
+	}
+}
+
+@keyframes stat-card-fade {
+	from {
+		opacity: 0;
 	}
 }
 </style>

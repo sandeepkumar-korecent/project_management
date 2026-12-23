@@ -10,7 +10,7 @@ import {
 	toast,
 	useCall,
 } from "frappe-ui";
-import { plainText, portalMethod, type Deliverable, type Task } from "../portal";
+import { plainText, portalMethod, primaryTouchSize, type Deliverable, type Task } from "../portal";
 
 const props = defineProps<{
 	projectName: string;
@@ -110,6 +110,7 @@ async function save({ close }: { close: () => void }) {
 				variant: 'solid',
 				theme: 'gray',
 				disabled: !!formError,
+				size: primaryTouchSize,
 				onClick: save,
 			},
 		]"
@@ -163,6 +164,7 @@ async function save({ close }: { close: () => void }) {
 										: 'Upload file'
 								"
 								icon-left="lucide-upload"
+								:size="primaryTouchSize"
 								:loading="uploading"
 								@click="openFileSelector"
 							/>

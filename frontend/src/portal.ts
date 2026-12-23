@@ -173,3 +173,6 @@ export function useDarkMode() {
     set: (dark: boolean) => setColorScheme(dark ? "dark" : "light"),
   });
 }
+
+export const touchSize = computed(() => (isPhone.value ? "md" : "sm"));
+export const primaryTouchSize = computed(() => (isPhone.value ? "lg" : "sm"));
