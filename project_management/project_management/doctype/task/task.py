@@ -1,15 +1,13 @@
-
 # Copyright (c) 2026, Sandeep Kumar and contributors
 # For license information, please see license.txt
 
 import frappe
+from frappe import _
 from frappe.model.document import Document
 from frappe.utils import getdate, now_datetime
-from project_management.utils import (
-    is_admin,
-    is_project_manager,
-    is_project_team_member
-)
+
+from project_management.utils import is_admin, is_project_manager, is_project_team_member
+
 
 class Task(Document):
 	# begin: auto-generated types
@@ -43,9 +41,9 @@ class Task(Document):
 
 	def check_project(self):
 		if not self.project:
-			frappe.throw("Please select a Project.")
+			frappe.throw(_("Please select a Project."))
 		if not frappe.db.exists("Project", self.project):
-			frappe.throw("Selected Project does not exist.")
+			frappe.throw(_("Selected Project does not exist."))
 
 	def check_assigned_user(self):
 		if not self.assigned_to:
@@ -60,8 +58,9 @@ class Task(Document):
 
 		if self.assigned_to not in allowed_users:
 			frappe.throw(
-				"Please assign this task to a Project Manager, "
-				"team member or vendor member of this project."
+				_(
+					"Please assign this task to a Project Manager, team member or vendor member of this project."
+				)
 			)
 
 	def check_dates(self):
@@ -69,21 +68,19 @@ class Task(Document):
 			start_date = getdate(self.start_date)
 			due_date = getdate(self.due_date)
 			if due_date < start_date:
-				frappe.throw("Due Date cannot be earlier than Start Date.")
+				frappe.throw(_("Due Date cannot be earlier than Start Date."))
 
 	def check_progress(self):
-		print(f"Progress: {self.progress}")
-		print(f"Type of Progress: {type(self.progress)}")
 		self.progress = self.progress or 0
 		if isinstance(self.progress, str):
 			try:
 				self.progress = float(self.progress)
 			except ValueError:
-				frappe.throw("Progress must be a number between 0 and 100.")
+				frappe.throw(_("Progress must be a number between 0 and 100."))
 		if self.progress is None:
 			self.progress = 0
 		if self.progress < 0 or self.progress > 100:
-			frappe.throw("Progress must be between 0 and 100.")
+			frappe.throw(_("Progress must be between 0 and 100."))
 
 	def check_completed_task(self):
 		if self.status == "Completed":
@@ -99,7 +96,7 @@ class Task(Document):
 			return
 		if self.is_new():
 			if not is_project_manager(self.project, current_user):
-				frappe.throw("Only the Project Manager can create Tasks.")
+				frappe.throw(_("Only the Project Manager can create Tasks."))
 			return
 
 		old_doc = self.get_doc_before_save()
@@ -111,13 +108,13 @@ class Task(Document):
 			return
 
 		if not is_project_team_member(old_doc.project, current_user):
-			frappe.throw("You are not a member of this Project.")
+			frappe.throw(_("You are not a member of this Project."))
 
 		if old_doc.assigned_to != current_user:
-			frappe.throw("You can update only your assigned Tasks.")
+			frappe.throw(_("You can update only your assigned Tasks."))
 
 		if self.project != old_doc.project:
-			frappe.throw("You cannot change the Project of a Task.")
+			frappe.throw(_("You cannot change the Project of a Task."))
 
 		if self.assigned_to != old_doc.assigned_to:
-			frappe.throw("You cannot reassign a Task.")
+			frappe.throw(_("You cannot reassign a Task."))

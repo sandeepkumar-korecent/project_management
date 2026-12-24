@@ -147,7 +147,9 @@ async function postComment() {
 					>
 						<Avatar :label="comment.full_name || comment.comment_by" size="md" />
 						<div class="min-w-0 flex-1">
-							<div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+							<div
+								class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1"
+							>
 								<p class="truncate text-base font-medium text-ink-gray-8">
 									{{ comment.full_name || comment.comment_by }}
 								</p>

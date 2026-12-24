@@ -164,11 +164,17 @@ const tasksSubtitle = computed(() => {
 						<ListHeaderCell class="max-md:hidden">Due</ListHeaderCell>
 						<ListHeaderCell class="max-md:hidden">Progress</ListHeaderCell>
 					</ListHeader>
-					<ListRows :items="dashboard.data.tasks" row-key="name" v-slot="{ item, value }">
+					<ListRows
+						:items="dashboard.data.tasks"
+						row-key="name"
+						v-slot="{ item, value }"
+					>
 						<ListRow :value="value" :route="`/client/project/${item.project}/tasks`">
 							<ListCell>
 								<div class="min-w-0">
-									<p class="truncate text-base text-ink-gray-8">{{ item.task_title }}</p>
+									<p class="truncate text-base text-ink-gray-8">
+										{{ item.task_title }}
+									</p>
 									<p class="mt-1.5 truncate text-sm text-ink-gray-5">
 										{{ projectNames[item.project ?? ""] ?? item.project }}
 									</p>
@@ -196,15 +202,27 @@ const tasksSubtitle = computed(() => {
 					icon="lucide-package"
 					title="No deliverables yet"
 				/>
-				<List v-else :columns="deliverableColumns('2rem')" :row-height="56" class="-mx-3 list-row-px-3">
+				<List
+					v-else
+					:columns="deliverableColumns('2rem')"
+					:row-height="56"
+					class="-mx-3 list-row-px-3"
+				>
 					<ListHeader>
 						<ListHeaderCell>Deliverable</ListHeaderCell>
 						<ListHeaderCell class="max-md:hidden">Status</ListHeaderCell>
 						<ListHeaderCell class="max-md:hidden">Submitted</ListHeaderCell>
 						<ListHeaderCell />
 					</ListHeader>
-					<ListRows :items="dashboard.data.deliverables" row-key="name" v-slot="{ item, value }">
-						<ListRow :value="value" :route="`/client/project/${item.project}/deliverables`">
+					<ListRows
+						:items="dashboard.data.deliverables"
+						row-key="name"
+						v-slot="{ item, value }"
+					>
+						<ListRow
+							:value="value"
+							:route="`/client/project/${item.project}/deliverables`"
+						>
 							<ListCell>
 								<div class="min-w-0">
 									<p class="truncate text-base text-ink-gray-8">
@@ -218,7 +236,9 @@ const tasksSubtitle = computed(() => {
 									</div>
 								</div>
 							</ListCell>
-							<ListCell class="max-md:hidden"><StatusBadge :status="item.status" /></ListCell>
+							<ListCell class="max-md:hidden"
+								><StatusBadge :status="item.status"
+							/></ListCell>
 							<ListCell class="text-sm text-ink-gray-7 max-md:hidden">
 								{{ formatDate(item.submitted_on) }}
 							</ListCell>

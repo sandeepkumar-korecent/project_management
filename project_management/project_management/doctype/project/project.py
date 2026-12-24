@@ -1,10 +1,10 @@
-
 # Copyright (c) 2026, Sandeep Kumar and contributors
 # For license information, please see license.txt
 
 import frappe
-from frappe.utils import getdate
+from frappe import _
 from frappe.model.document import Document
+from frappe.utils import getdate
 
 
 class Project(Document):
@@ -15,9 +15,16 @@ class Project(Document):
 
 	if TYPE_CHECKING:
 		from frappe.types import DF
-		from project_management.project_management.doctype.project_client_member.project_client_member import ProjectClientMember
-		from project_management.project_management.doctype.project_team_member.project_team_member import ProjectTeamMember
-		from project_management.project_management.doctype.project_vendor_member.project_vendor_member import ProjectVendorMember
+
+		from project_management.project_management.doctype.project_client_member.project_client_member import (
+			ProjectClientMember,
+		)
+		from project_management.project_management.doctype.project_team_member.project_team_member import (
+			ProjectTeamMember,
+		)
+		from project_management.project_management.doctype.project_vendor_member.project_vendor_member import (
+			ProjectVendorMember,
+		)
 
 		client: DF.Link
 		description: DF.TextEditor | None
@@ -51,28 +58,29 @@ class Project(Document):
 	def on_trash(self):
 		self.delete_raven_workspace()
 
-
 	def validate_project_dates(self):
 		if self.start_date and self.end_date:
 			if getdate(self.end_date) < getdate(self.start_date):
-				frappe.throw("End Date cannot be earlier than Start Date.")
+				frappe.throw(_("End Date cannot be earlier than Start Date."))
 
 	def validate_team_members(self):
 		team_users = []
 		for member in self.project_team_members:
 			if member.user in team_users:
-				frappe.throw("An employee cannot be added twice to the project team.")
+				frappe.throw(_("An employee cannot be added twice to the project team."))
 			team_users.append(member.user)
 			if member.user == self.project_manager:
-				frappe.throw("Project Manager is already selected. Do not add the same person to the team.")
+				frappe.throw(
+					_("Project Manager is already selected. Do not add the same person to the team.")
+				)
 
 	def validate_client_members(self):
 		client_users = []
 		for member in self.project_client_members:
 			if member.client != self.client:
-				frappe.throw("Client member must belong to the selected Project Client.")
+				frappe.throw(_("Client member must belong to the selected Project Client."))
 			if member.user in client_users:
-				frappe.throw("The same client member cannot be added twice.")
+				frappe.throw(_("The same client member cannot be added twice."))
 			client_users.append(member.user)
 
 	def validate_vendor_members(self):
@@ -80,7 +88,7 @@ class Project(Document):
 		for member in self.project_vendor_members:
 			member_name = member.user + "-" + member.vendor
 			if member_name in vendor_members:
-				frappe.throw("The same vendor member cannot be added twice for the same vendor.")
+				frappe.throw(_("The same vendor member cannot be added twice for the same vendor."))
 			vendor_members.append(member_name)
 
 	def sync_raven(self):
