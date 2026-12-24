@@ -36,34 +36,6 @@ add_to_apps_screen = [
 # Includes in <head>
 # ------------------
 
-fixtures = [
-	{
-		"dt": "Dashboard Chart",
-		"filters": [
-			[
-				"name",
-				"in",
-				[
-					"Task Status Overview",
-					"Tasks by Project",
-					"Project Status Overview",
-					"Deliverable Status Overview",
-				],
-			]
-		],
-	},
-	{
-		"dt": "Number Card",
-		"filters": [
-			[
-				"name",
-				"in",
-				["Pending Tasks", "Completed Tasks", "Total Tasks", "Total Projects"],
-			]
-		],
-	},
-]
-
 # include js, css files in header of web template
 # web_include_css = "/assets/project_management/css/project_management.css"
 # web_include_js = "/assets/project_management/js/project_management.js"
