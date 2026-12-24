@@ -8,6 +8,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "details_tab",
   "project_name",
   "client",
   "project_manager",
@@ -20,12 +21,12 @@
   "remind_overdue_tasks",
   "reminders_column",
   "remind_before_due_days",
-  "members_section",
+  "description_section",
+  "description",
+  "members_tab",
   "project_team_members",
   "project_client_members",
-  "project_vendor_members",
-  "description_section",
-  "description"
+  "project_vendor_members"
  ],
  "fields": [
   {
@@ -128,19 +129,24 @@
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "members_section",
-   "fieldtype": "Section Break",
-   "label": "Members"
-  },
-  {
    "fieldname": "description_section",
    "fieldtype": "Section Break",
    "label": "Description"
+  },
+  {
+   "fieldname": "details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "members_tab",
+   "fieldtype": "Tab Break",
+   "label": "Members"
   }
  ],
  "grid_page_length": 50,
  "links": [],
- "modified": "2026-12-24 11:50:34.989918",
+ "modified": "2026-12-24 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Project Management",
  "name": "Project",
