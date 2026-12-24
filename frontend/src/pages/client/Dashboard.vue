@@ -1,308 +1,232 @@
-
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { Alert, Badge, Button, Spinner, call } from 'frappe-ui'
-import PortalLayout from '../PortalLayout.vue'
+import { computed } from "vue";
+import { Button, ErrorMessage, Progress } from "frappe-ui";
+import { BarChart, DonutChart } from "frappe-ui/charts";
+import { List, ListCell, ListHeader, ListHeaderCell, ListRow, ListRows } from "frappe-ui/list";
+import StatusBadge from "../../components/StatusBadge.vue";
+import EmptyState from "../../components/EmptyState.vue";
+import PageSkeleton from "../../components/PageSkeleton.vue";
+import PortalHeader from "../../components/PortalHeader.vue";
+import StatStrip from "../../components/StatStrip.vue";
+import ProjectsList from "../../components/ProjectsList.vue";
+import { deliverableColumns, formatDate, tableColumns, useDashboard } from "../../portal";
 
-const router = useRouter()
+const dashboard = useDashboard();
 
-const loading = ref(true)
-const errorMessage = ref('')
+const statusColors: Record<string, string> = {
+	Completed: "var(--chart-categorical-4)",
+	"In Progress": "var(--chart-categorical-2)",
+	Open: "var(--ink-gray-3)",
+	Blocked: "var(--chart-categorical-10)",
+};
 
-const dashboard = ref({
-  total_projects: 0,
-  total_tasks: 0,
-  completed_tasks: 0,
-  pending_tasks: 0,
-  projects: [] as any[],
-  tasks: [] as any[],
-  deliverables: [] as any[]
-})
+const completedPercent = computed(() => {
+	const total = dashboard.data?.total_tasks ?? 0;
+	return total ? Math.round(((dashboard.data?.completed_tasks ?? 0) / total) * 100) : 0;
+});
 
-async function loadDashboard() {
-  loading.value = true
-  errorMessage.value = ''
+const completion = computed(() => [
+	{ status: "Completed", count: dashboard.data?.completed_tasks ?? 0 },
+	{ status: "Pending", count: dashboard.data?.pending_tasks ?? 0 },
+]);
 
-  try {
-    const response = await call(
-      'project_management.api.client.get_dashboard'
-    )
+const projectNames = computed(() =>
+	Object.fromEntries(
+		(dashboard.data?.projects ?? []).map((project) => [project.name, project.project_name])
+	)
+);
 
-    dashboard.value = {
-      total_projects: response.total_projects || 0,
-      total_tasks: response.total_tasks || 0,
-      completed_tasks: response.completed_tasks || 0,
-      pending_tasks: response.pending_tasks || 0,
-      projects: response.projects || [],
-      tasks: response.tasks || [],
-      deliverables: response.deliverables || []
-    }
-  } catch (error) {
-    errorMessage.value = 'Unable to load dashboard. Please try again.'
-  } finally {
-    loading.value = false
-  }
-}
+const statuses = computed(() => [
+	...new Set((dashboard.data?.tasks ?? []).map((task) => task.status)),
+]);
 
-function openProject(projectName: string) {
-  router.push(`/client/project/${encodeURIComponent(projectName)}`)
-}
+const tasksByProject = computed(() => {
+	const rows: Record<string, Record<string, any>> = {};
+	dashboard.data?.tasks.forEach((task) => {
+		const name = projectNames.value[task.project ?? ""] ?? task.project ?? "No project";
+		rows[name] ??= { project: name };
+		rows[name][task.status] = (rows[name][task.status] ?? 0) + 1;
+	});
+	return Object.values(rows);
+});
 
-function getStatusTheme(status: string) {
-  const value = (status || '').toLowerCase()
+const seriesConfig = computed(() =>
+	Object.fromEntries(
+		statuses.value.map((status) => [status, { label: status, color: statusColors[status] }])
+	)
+);
 
-  if (value === 'completed' || value === 'accepted') {
-    return 'green'
-  }
-
-  if (value === 'in progress' || value === 'submitted') {
-    return 'blue'
-  }
-
-  if (value === 'blocked' || value === 'changes requested') {
-    return 'amber'
-  }
-
-  return 'gray'
-}
-
-onMounted(() => {
-  loadDashboard()
-})
+const tasksSubtitle = computed(() => {
+	const shown = dashboard.data?.tasks.length ?? 0;
+	return shown < (dashboard.data?.total_tasks ?? 0)
+		? `Latest ${shown} updated tasks`
+		: "By status";
+});
 </script>
 
 <template>
-  <PortalLayout>
-    <div class="mx-auto w-full max-w-7xl space-y-7">
+	<PortalHeader :crumbs="[{ label: 'Dashboard', route: '/client/dashboard' }]">
+		<template #actions="{ compact }">
+			<Button
+				label="Refresh"
+				:icon="compact ? 'lucide-refresh-cw' : undefined"
+				:icon-left="compact ? undefined : 'lucide-refresh-cw'"
+				:variant="compact ? 'ghost' : 'subtle'"
+				:loading="dashboard.loading"
+				@click="dashboard.reload()"
+			/>
+		</template>
+	</PortalHeader>
 
-      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-widest text-ink-gray-5">
-            Workspace
-          </p>
+	<div class="mx-auto max-w-4xl space-y-8 px-3 pb-10 pt-6 sm:px-5">
+		<ErrorMessage v-if="dashboard.error" :message="dashboard.error.message" />
+		<PageSkeleton v-else-if="!dashboard.data" />
+		<div v-else class="content-enter space-y-8">
+			<section class="space-y-1">
+				<p class="text-sm font-medium text-ink-gray-5">PROJECT MANAGEMENT</p>
+				<h1 class="text-xl font-semibold text-ink-gray-9">Your project overview</h1>
+				<p class="text-sm text-ink-gray-6">
+					Track your projects, tasks, and upcoming work in one place.
+				</p>
+			</section>
 
-          <h1 class="mt-1 text-2xl font-bold tracking-tight text-ink-gray-9 sm:text-3xl">
-            Client Dashboard
-          </h1>
+			<StatStrip
+				:stats="[
+					{
+						label: 'Projects',
+						value: dashboard.data.total_projects ?? 0,
+						icon: 'lucide-folder-kanban',
+					},
+					{
+						label: 'Total tasks',
+						value: dashboard.data.total_tasks ?? 0,
+						icon: 'lucide-list-checks',
+					},
+					{
+						label: 'Completed',
+						value: dashboard.data.completed_tasks ?? 0,
+						icon: 'lucide-circle-check',
+						percent: completedPercent,
+					},
+					{
+						label: 'Pending',
+						value: dashboard.data.pending_tasks ?? 0,
+						icon: 'lucide-clock-3',
+					},
+				]"
+			/>
+			<div v-if="dashboard.data.total_tasks" class="grid gap-4 lg:grid-cols-2">
+				<div class="h-80 min-w-0">
+					<DonutChart
+						title="Task completion"
+						subtitle="Completed compared with pending"
+						:data="completion"
+						category="status"
+						value="count"
+						center-label="Tasks"
+						:colors="{
+							Completed: 'var(--chart-categorical-4)',
+							Pending: 'var(--ink-gray-3)',
+						}"
+					/>
+				</div>
+				<div class="h-80 min-w-0">
+					<BarChart
+						title="Tasks by project"
+						:subtitle="tasksSubtitle"
+						:data="tasksByProject"
+						x="project"
+						:y="statuses"
+						:series-config="seriesConfig"
+						:y-axis="{ integer: true }"
+						stacked
+						horizontal
+					/>
+				</div>
+			</div>
 
-          <p class="mt-2 text-sm text-ink-gray-5">
-            Track your projects, tasks and overall progress.
-          </p>
-        </div>
+			<section class="space-y-3">
+				<h2 class="text-lg font-semibold text-ink-gray-8">Projects</h2>
+				<ProjectsList portal="client" :projects="dashboard.data.projects" />
+			</section>
 
-        <Button
-          label="Refresh"
-          iconLeft="lucide-refresh-cw"
-          variant="outline"
-          theme="gray"
-          size="md"
-          @click="loadDashboard"
-          :loading="loading"
-          class="self-start sm:self-auto"
-        />
-      </div>
+			<section class="space-y-3">
+				<h2 class="text-lg font-semibold text-ink-gray-8">Recent tasks</h2>
+				<EmptyState
+					v-if="!dashboard.data.tasks.length"
+					icon="lucide-list-checks"
+					title="No tasks yet"
+				/>
+				<List v-else :columns="tableColumns" :row-height="56" class="-mx-3 list-row-px-3">
+					<ListHeader>
+						<ListHeaderCell>Task</ListHeaderCell>
+						<ListHeaderCell>Status</ListHeaderCell>
+						<ListHeaderCell class="max-md:hidden">Due</ListHeaderCell>
+						<ListHeaderCell class="max-md:hidden">Progress</ListHeaderCell>
+					</ListHeader>
+					<ListRows :items="dashboard.data.tasks" row-key="name" v-slot="{ item, value }">
+						<ListRow :value="value" :route="`/client/project/${item.project}/tasks`">
+							<ListCell>
+								<div class="min-w-0">
+									<p class="truncate text-base text-ink-gray-8">{{ item.task_title }}</p>
+									<p class="mt-1.5 truncate text-sm text-ink-gray-5">
+										{{ projectNames[item.project ?? ""] ?? item.project }}
+									</p>
+								</div>
+							</ListCell>
+							<ListCell><StatusBadge :status="item.status" /></ListCell>
+							<ListCell class="text-sm text-ink-gray-7 max-md:hidden">
+								{{ formatDate(item.due_date) }}
+							</ListCell>
+							<ListCell class="gap-2 max-md:hidden">
+								<Progress :value="item.progress ?? 0" size="sm" class="flex-1" />
+								<span class="w-9 text-right text-sm tabular-nums text-ink-gray-5">
+									{{ Math.round(item.progress ?? 0) }}%
+								</span>
+							</ListCell>
+						</ListRow>
+					</ListRows>
+				</List>
+			</section>
 
-      <div
-        v-if="loading"
-        class="rounded-6 border border-outline-gray-1 bg-surface-base px-6 py-20 text-center"
-      >
-        <Spinner size="lg" theme="gray" class="mx-auto" />
-
-        <p class="mt-4 text-sm font-medium text-ink-gray-8">
-          Loading your dashboard...
-        </p>
-
-        <p class="mt-1 text-xs text-ink-gray-5">
-          Please wait while we fetch your project information.
-        </p>
-      </div>
-
-      <div
-        v-else-if="errorMessage"
-        class="rounded-6 border border-outline-gray-1 bg-surface-base p-6"
-      >
-        <Alert
-          title="Unable to load dashboard"
-          :description="errorMessage"
-          theme="red"
-        />
-        <Button
-          label="Try Again"
-          variant="solid"
-          theme="blue"
-          class="mt-5"
-          @click="loadDashboard"
-        />
-      </div>
-
-      <template v-else>
-
-        <section>
-          <div class="mb-5">
-            <h2 class="text-base font-bold text-ink-gray-9">
-              Project Overview
-            </h2>
-
-            <p class="mt-1 text-sm text-ink-gray-5">
-              A quick summary of your project activities.
-            </p>
-          </div>
-
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <article class="rounded-6 border border-outline-gray-1 bg-surface-base p-5">
-              <p class="text-sm font-medium text-ink-gray-5">
-                Total Projects
-              </p>
-              <p class="mt-3 text-3xl font-semibold tabular-nums tracking-tight text-ink-gray-9">
-                {{ dashboard.total_projects }}
-              </p>
-              <p class="mt-2 text-xs text-ink-gray-5">
-                Projects assigned to you
-              </p>
-            </article>
-
-            <article class="rounded-6 border border-outline-gray-1 bg-surface-base p-5">
-              <p class="text-sm font-medium text-ink-gray-5">
-                Total Tasks
-              </p>
-              <p class="mt-3 text-3xl font-semibold tabular-nums tracking-tight text-ink-gray-9">
-                {{ dashboard.total_tasks }}
-              </p>
-              <p class="mt-2 text-xs text-ink-gray-5">
-                Tasks across your projects
-              </p>
-            </article>
-
-            <article class="rounded-6 border border-outline-gray-1 bg-surface-base p-5">
-              <p class="text-sm font-medium text-ink-gray-5">
-                Completed Tasks
-              </p>
-              <p class="mt-3 text-3xl font-semibold tabular-nums tracking-tight text-ink-gray-9">
-                {{ dashboard.completed_tasks }}
-              </p>
-              <p class="mt-2 text-xs text-ink-gray-5">
-                Successfully completed
-              </p>
-            </article>
-
-            <article class="rounded-6 border border-outline-gray-1 bg-surface-base p-5">
-              <p class="text-sm font-medium text-ink-gray-5">
-                Pending Tasks
-              </p>
-              <p class="mt-3 text-3xl font-semibold tabular-nums tracking-tight text-ink-gray-9">
-                {{ dashboard.pending_tasks }}
-              </p>
-              <p class="mt-2 text-xs text-ink-gray-5">
-                Tasks yet to be completed
-              </p>
-            </article>
-          </div>
-        </section>
-
-        <section
-          id="projects"
-          class="scroll-mt-6 overflow-hidden rounded-xl border border-outline-gray-1 bg-white shadow-sm"
-        >
-          <div class="flex flex-col justify-between gap-3 border-b border-outline-gray-1 px-5 py-5 sm:flex-row sm:items-center sm:px-6">
-            <div>
-              <h2 class="text-base font-bold text-ink-gray-9">
-                My Projects
-              </h2>
-
-              <p class="mt-1 text-sm text-ink-gray-5">
-                View your assigned projects and their current progress.
-              </p>
-            </div>
-
-            <Badge :label="`${dashboard.projects.length} Projects`" theme="gray" />
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full min-w-[700px] text-left text-sm">
-              <thead class="bg-surface-gray-1/80 text-xs uppercase tracking-wide text-ink-gray-5">
-                <tr>
-                  <th class="px-6 py-4 font-semibold">
-                    Project
-                  </th>
-
-                  <th class="px-5 py-4 font-semibold">
-                    Status
-                  </th>
-
-                  <th class="px-5 py-4 font-semibold">
-                    Start Date
-                  </th>
-
-                  <th class="px-5 py-4 font-semibold">
-                    End Date
-                  </th>
-
-                  <th class="px-5 py-4 font-semibold">
-                    Action
-                  </th>
-                </tr>
-              </thead>
-
-              <tbody class="divide-y divide-outline-gray-1">
-                <tr
-                  v-for="project in dashboard.projects"
-                  :key="project.name"
-                  class="transition hover:bg-surface-gray-1/80"
-                >
-                  <td class="px-6 py-4">
-                    <p class="font-semibold text-ink-gray-9">
-                      {{ project.project_name }}
-                    </p>
-
-                    <p class="mt-1 text-xs text-ink-gray-4">
-                      {{ project.name }}
-                    </p>
-                  </td>
-
-                  <td class="px-5 py-4">
-                    <Badge
-                      :label="project.status || 'Not Set'"
-                      :theme="getStatusTheme(project.status)"
-                    />
-                  </td>
-
-                  <td class="whitespace-nowrap px-5 py-4 text-ink-gray-6">
-                    {{ project.start_date || '-' }}
-                  </td>
-
-                  <td class="whitespace-nowrap px-5 py-4 text-ink-gray-6">
-                    {{ project.end_date || '-' }}
-                  </td>
-
-                  <td class="px-5 py-4">
-                    <Button
-                      label="View Details"
-                      iconRight="lucide-arrow-right"
-                      variant="ghost"
-                      theme="gray"
-                      size="xs"
-                      @click="openProject(project.name)"
-                    />
-                  </td>
-                </tr>
-
-                <tr v-if="dashboard.projects.length === 0">
-                  <td colspan="5" class="px-6 py-12 text-center">
-                    <p class="text-sm font-medium text-ink-gray-6">
-                      No projects available
-                    </p>
-                    <p class="mt-1 text-xs text-ink-gray-4">
-                      Your assigned projects will appear here.
-                    </p>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-      </template>
-    </div>
-  </PortalLayout>
+			<section class="space-y-3">
+				<h2 class="text-lg font-semibold text-ink-gray-8">Recent deliverables</h2>
+				<EmptyState
+					v-if="!dashboard.data.deliverables.length"
+					icon="lucide-package"
+					title="No deliverables yet"
+				/>
+				<List v-else :columns="deliverableColumns('2rem')" :row-height="56" class="-mx-3 list-row-px-3">
+					<ListHeader>
+						<ListHeaderCell>Deliverable</ListHeaderCell>
+						<ListHeaderCell class="max-md:hidden">Status</ListHeaderCell>
+						<ListHeaderCell class="max-md:hidden">Submitted</ListHeaderCell>
+						<ListHeaderCell />
+					</ListHeader>
+					<ListRows :items="dashboard.data.deliverables" row-key="name" v-slot="{ item, value }">
+						<ListRow :value="value" :route="`/client/project/${item.project}/deliverables`">
+							<ListCell>
+								<div class="min-w-0">
+									<p class="truncate text-base text-ink-gray-8">
+										{{ item.deliverable_name }}
+									</p>
+									<div class="mt-1.5 flex min-w-0 items-center gap-2">
+										<StatusBadge class="md:hidden" :status="item.status" />
+										<p class="truncate text-sm text-ink-gray-5">
+											{{ projectNames[item.project ?? ""] ?? item.project }}
+										</p>
+									</div>
+								</div>
+							</ListCell>
+							<ListCell class="max-md:hidden"><StatusBadge :status="item.status" /></ListCell>
+							<ListCell class="text-sm text-ink-gray-7 max-md:hidden">
+								{{ formatDate(item.submitted_on) }}
+							</ListCell>
+							<ListCell />
+						</ListRow>
+					</ListRows>
+				</List>
+			</section>
+		</div>
+	</div>
 </template>

@@ -7,18 +7,26 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "details_tab",
   "project",
   "deliverable_name",
-  "description",
-  "submitted_by",
-  "file",
-  "status",
   "column_break_wpob",
+  "submitted_by",
   "submitted_on",
-  "client_feedback",
+  "submission_section",
+  "file",
+  "status_column",
+  "status",
+  "description_section",
+  "description",
+  "tasks_section",
+  "tasks",
+  "review_tab",
   "reviewed_by",
+  "review_column",
   "reviewed_on",
-  "tasks"
+  "feedback_section",
+  "client_feedback"
  ],
  "fields": [
   {
@@ -96,11 +104,46 @@
    "label": "Project",
    "options": "Project",
    "reqd": 1
+  },
+  {
+   "fieldname": "details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "submission_section",
+   "fieldtype": "Section Break",
+   "label": "Submission"
+  },
+  {
+   "fieldname": "status_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "description_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "tasks_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "review_tab",
+   "fieldtype": "Tab Break",
+   "label": "Review"
+  },
+  {
+   "fieldname": "review_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "feedback_section",
+   "fieldtype": "Section Break"
   }
  ],
  "grid_page_length": 50,
  "links": [],
- "modified": "2026-11-23 10:57:31.848241",
+ "modified": "2026-12-24 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Project Management",
  "name": "Deliverable",

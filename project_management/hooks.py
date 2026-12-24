@@ -36,10 +36,6 @@ add_to_apps_screen = [
 # Includes in <head>
 # ------------------
 
-# include js, css files in header of desk.html
-app_include_css = "/assets/project_management/css/dashboard.css?v=20261211-4"
-app_include_js = "/assets/project_management/js/project_management.js?v=20261211-2"
-
 fixtures = [
     {
         "dt": "Dashboard Chart",
@@ -359,10 +355,4 @@ website_route_rules = [
     {"from_route": "/portal/<path:app_path>", "to_route": "portal"},
 ]
 
-doc_events = {
-    "Project": {
-        "after_insert": "project_management.raven_integration.sync_project_raven",
-        "on_update": "project_management.raven_integration.sync_project_raven",
-        "on_trash": "project_management.raven_integration.delete_project_raven_workspace"
-    }
-}
+app_include_js = "/assets/project_management/js/status_colors.js"

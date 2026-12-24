@@ -12,53 +12,67 @@ https://drive.google.com/file/d/15ydyFgWSfoWif182BYJ_apB-RVSAdZDv/view?usp=drive
 
 ## Screenshots
 
+The portals work in light and dark mode.
+
 ### Client side
 
-**Client Dashboard** – project and task totals, plus the list of assigned projects.
+**Client Dashboard** – project and task totals with task completion and tasks-by-project charts.
 
-![Client Dashboard](images/Screenshot_from_2026-12-07_14-29-08.png)
+![Client Dashboard](images/client-dashboard.png)
 
-**Tasks & Comments** – task status, dates and progress for a project, with a link to view or add comments.
+**Client Dashboard lists** – projects, recent tasks and recent deliverables.
 
-![Client Tasks and Comments](images/Screenshot_from_2026-12-07_14-29-19.png)
+![Client Dashboard lists](images/client-dashboard-lists.png)
 
-**Deliverables & Review** – submitted work, related tasks and the file, with options to accept or request changes.
+**Client Project Overview** – project ID, status, dates and description.
 
-![Client Deliverables and Review](images/Screenshot_from_2026-12-07_14-29-26.png)
+![Client Project Overview](images/client-overview.png)
+
+**Client Members** – the client members on a project, with an option to invite more.
+
+![Client Members](images/client-members.png)
+
+**Tasks & Comments** – task status, due dates and progress. Select a task to view or add comments.
+
+![Tasks & Comments](images/client-tasks.png)
+
+**Deliverables & Review** – submitted work, with options to view or review each one.
+
+![Deliverables & Review](images/client-deliverables.png)
 
 ### Vendor side
 
-**Vendor Dashboard** – assigned projects, tasks, deliverables and recent activity.
+**Vendor Dashboard** – assigned projects, tasks and submitted deliverables.
 
-![Vendor Dashboard](images/Screenshot_from_2026-12-07_14-29-44.png)
+![Vendor Dashboard](images/vendor-dashboard.png)
 
-**Project Overview** – client, dates and description of an assigned project.
+**Vendor Dashboard in dark mode** – the same page with the dark theme.
 
-![Vendor Project Overview](images/Screenshot_from_2026-12-07_14-29-53.png)
+![Vendor Dashboard in dark mode](images/vendor-dashboard-dark.png)
+
+**Vendor Project Overview** – client, dates and description of an assigned project.
+
+![Vendor Project Overview](images/vendor-overview.png)
 
 **Project Tasks** – only the tasks assigned to the logged-in vendor.
 
-![Vendor Project Tasks](images/Screenshot_from_2026-12-07_14-30-09.png)
+![Project Tasks](images/vendor-tasks.png)
 
-**Submit Deliverable** – name, description, completed tasks and file upload.
+**Submitted Deliverables** – deliverable history with review status and files.
 
-![Submit Deliverable](images/Screenshot_from_2026-12-07_14-30-13.png)
-
-**Submitted Deliverables** – deliverable history with review status.
-
-![Submitted Deliverables](images/Screenshot_from_2026-12-07_14-30-18.png)
+![Submitted Deliverables](images/vendor-deliverables.png)
 
 ### Project discussions
 
 **Raven channel** – each project gets its own private workspace; this is the vendor-facing `external` channel.
 
-![Raven external channel](images/Screenshot_from_2026-12-07_14-30-01.png)
+![Raven channel](images/Screenshot_from_2026-12-07_14-30-01.png)
 
 ### Internal team side
 
-**Desk Workspace** – task charts, number cards, shortcuts to every list and the reports.
+**Desk Workspace** – number cards, task, project and deliverable charts two per row, and recent activity.
 
-![Desk workspace](images/Screenshot_from_2026-12-07_14-30-48.png)
+![Desk Workspace](images/desk-dashboard.png)
 
 ## What it does
 
@@ -131,6 +145,12 @@ Work submitted by a vendor.
 ## Frontend Pages
 
 The client and vendor portals are a Vue 3 app served at `/portal`. Internal users work in Frappe Desk.
+
+The portal is built with Frappe UI:
+
+- **Themes:** System, Light or Dark, chosen from the Account page on phones.
+- **Phones:** bottom navigation, larger buttons and inputs that don't zoom on iOS.
+- **Motion:** light press and fade effects that respect the reduced-motion setting.
 
 ### Client pages
 

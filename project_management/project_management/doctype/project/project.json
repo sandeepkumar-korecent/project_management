@@ -8,6 +8,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "details_tab",
   "project_name",
   "client",
   "project_manager",
@@ -15,14 +16,17 @@
   "start_date",
   "end_date",
   "status",
-  "section_break_bwjg",
-  "description",
-  "project_team_members",
-  "project_client_members",
-  "project_vendor_members",
+  "reminders_section",
   "enable_reminders",
   "remind_overdue_tasks",
-  "remind_before_due_days"
+  "reminders_column",
+  "remind_before_due_days",
+  "description_section",
+  "description",
+  "members_tab",
+  "project_team_members",
+  "project_client_members",
+  "project_vendor_members"
  ],
  "fields": [
   {
@@ -73,10 +77,6 @@
    "reqd": 1
   },
   {
-   "fieldname": "section_break_bwjg",
-   "fieldtype": "Section Break"
-  },
-  {
    "fieldname": "description",
    "fieldtype": "Text Editor",
    "in_list_view": 1,
@@ -118,11 +118,35 @@
    "fieldtype": "Int",
    "label": "Remind Before Due Days",
    "non_negative": 1
+  },
+  {
+   "fieldname": "reminders_section",
+   "fieldtype": "Section Break",
+   "label": "Reminders"
+  },
+  {
+   "fieldname": "reminders_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "description_section",
+   "fieldtype": "Section Break",
+   "label": "Description"
+  },
+  {
+   "fieldname": "details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "members_tab",
+   "fieldtype": "Tab Break",
+   "label": "Members"
   }
  ],
  "grid_page_length": 50,
  "links": [],
- "modified": "2026-11-26 14:17:10.690852",
+ "modified": "2026-12-24 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Project Management",
  "name": "Project",

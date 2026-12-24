@@ -1,7 +1,7 @@
 {
  "aggregate_function_based_on": "",
  "background_color": "",
- "color": "#F2B661",
+ "color": "#c98c28",
  "creation": "2026-11-25 10:07:16.967073",
  "currency": "",
  "docstatus": 0,
@@ -14,7 +14,7 @@
  "is_public": 1,
  "is_standard": 1,
  "label": "Pending Tasks",
- "modified": "2026-12-10 10:07:36.394895",
+ "modified": "2026-12-23 10:27:29.526811",
  "modified_by": "Administrator",
  "module": "Project Management",
  "name": "Pending Tasks",
