@@ -355,12 +355,4 @@ website_route_rules = [
     {"from_route": "/portal/<path:app_path>", "to_route": "portal"},
 ]
 
-doc_events = {
-    "Project": {
-        "after_insert": "project_management.raven_integration.sync_project_raven",
-        "on_update": "project_management.raven_integration.sync_project_raven",
-        "on_trash": "project_management.raven_integration.delete_project_raven_workspace"
-    }
-}
-
 app_include_js = "/assets/project_management/js/status_colors.js"

@@ -42,6 +42,15 @@ class Project(Document):
 		self.validate_client_members()
 		self.validate_vendor_members()
 
+	def after_insert(self):
+		self.sync_raven()
+
+	def on_update(self):
+		self.sync_raven()
+
+	def on_trash(self):
+		self.delete_raven_workspace()
+
 
 	def validate_project_dates(self):
 		if self.start_date and self.end_date:
@@ -73,3 +82,37 @@ class Project(Document):
 			if member_name in vendor_members:
 				frappe.throw("The same vendor member cannot be added twice for the same vendor.")
 			vendor_members.append(member_name)
+
+	def sync_raven(self):
+		if not self.project_manager:
+			return
+
+		# Imported here so that Raven is only loaded when an event runs
+		from project_management.raven_integration import (
+			get_or_create_channel,
+			get_or_create_workspace,
+			get_project_members,
+			give_raven_access_to_members,
+			sync_channel_members,
+			sync_workspace_members,
+		)
+
+		workspace_members, channel_members = get_project_members(self)
+
+		give_raven_access_to_members(workspace_members)
+
+		workspace = get_or_create_workspace(self)
+
+		frappe.db.set_value("Raven Workspace", workspace, "owner", self.project_manager)
+
+		sync_workspace_members(workspace, workspace_members, self.project_manager)
+
+		for channel_name, users in channel_members.items():
+			channel = get_or_create_channel(workspace, channel_name)
+			sync_channel_members(channel, users, self.project_manager)
+
+	def delete_raven_workspace(self):
+		workspace_name = "Project " + self.name
+
+		if frappe.db.exists("Raven Workspace", workspace_name):
+			frappe.delete_doc("Raven Workspace", workspace_name, ignore_permissions=True)
