@@ -2,9 +2,9 @@
 // For license information, please see license.txt
 
 frappe.views.calendar["Task"] = {
-    // field_map: {
+	// field_map: {
 	// 	start: "start_date",
 	// 	end: "end_date",
 	// },
-    // gantt: true
+	// gantt: true
 };
